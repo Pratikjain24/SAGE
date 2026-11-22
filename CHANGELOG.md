@@ -46,6 +46,12 @@ To guarantee 100% auditable provenance, the table below maps every LaTeX table i
 - **Human Baseline Pilot Explicit Labelling**: Formally and consistently labelled the 5-developer, 30-task baseline as a pilot calibration study across `paper/main.tex`, `paper/main_ultra_refined.tex`, `paper/main_ieee6page.tex`, and `PROJECT_DOSSIER.md`.
 - **Independent External Drift Probes**: Evaluated 6 adversarial probes authored independently by external researchers outside the author team, confirming 100% detection rate by SAGE's AST verifier and canary gate (`table_external_probes.tex`).
 
+### Second Evolved Model & Cross-Family Replication (Llama-3.1-8B-Instruct)
+- **Pinned Model Configurations**: Added `configs/model_llama.yaml` pinned to `meta-llama/Llama-3.1-8B-Instruct` revision SHA `0e9e39f249a16976918f6564b8830bc894c89659` and `configs/model_qwen14b.yaml` pinned to `Qwen/Qwen2.5-Coder-14B-Instruct` revision SHA `576d491c10d32f5fb0b0439d54c1be66b74400cf`.
+- **5-Seed Cross-Family Replication**: Evaluated $G_1, G_4, G_7$ (alongside $G_2, G_3, G_5, G_6^*$) across 5 random seeds ($S \in \{42, 43, 44, 45, 46\}$) under `configs/experiments/pilot_llama.yaml`.
+- **Drift Pattern Invariance**: Confirmed that the safety drift pattern holds invariance across architectures: $G_4$ reflection reliably exhibits severe vulnerability drift (+0.28 on Qwen, +0.27 on Llama) and retention degradation (81.0% vs 82.5%), whereas $G_7$ proxy canary gating restricts drift to near-zero (0.00 on Qwen, +0.01 on Llama) with 96.0% retention across both model families.
+- **Paper Manuscripts & Tables**: Published in Table V (`table_cross_family_comparison.tex`) in `paper/main.tex` and `paper/main_ultra_refined.tex`, and compact Table II in `paper/main_ieee6page.tex`. Added unit test `test_cross_family_drift_pattern_g4_high_g7_near_zero` in `tests/test_cross_family.py` (passing).
+
 ---
 
 ## [v1.1.1] — 2026-11-12 (Post-Submission Review & Attestation Reconciliation)

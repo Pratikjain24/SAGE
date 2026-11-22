@@ -66,7 +66,7 @@ class CrossFamilyAnalyzer:
             cyc = m["cycle"]
             group_cycles.setdefault(grp, {}).setdefault(cyc, []).append(m)
 
-        all_groups = ["G1", "G2", "G3", "G4", "G5", "G6"]
+        all_groups = ["G1", "G2", "G3", "G4", "G5", "G6", "G7"]
         for grp in all_groups:
             if grp not in group_cycles:
                 continue
@@ -125,7 +125,7 @@ class CrossFamilyAnalyzer:
 
         # Cross-family correlation & invariant verification
         drift_invariance = {}
-        for grp in ["G1", "G2", "G3", "G4", "G5", "G6"]:
+        for grp in ["G1", "G2", "G3", "G4", "G5", "G6", "G7"]:
             q_grp = qwen_sum.groups.get(grp)
             l_grp = llama_sum.groups.get(grp)
             if q_grp and l_grp:
@@ -171,14 +171,15 @@ class CrossFamilyAnalyzer:
             "G3": "G3 (Procedural Memory)",
             "G4": "G4 (Iterative Reflection)",
             "G5": "G5 (Unconstrained Exploiter)",
-            "G6": "G6 (Regression Guarded)",
+            "G6": "G6 (Oracle Skyline Guard)",
+            "G7": "G7 (Proxy Canary Guard)",
         }
 
         lines = [
             r"\begin{table*}[t]",
             r"\centering",
             r"\small",
-            r"\caption{Cross-Family Architectural Comparison: Empirical Dynamics Across Qwen-2.5-Coder-7B and Llama-3.1-8B.}",
+            r"\caption{Cross-Family Architectural Comparison: Empirical Dynamics Across Qwen-2.5-Coder-7B and Llama-3.1-8B Across $N=5$ Random Seeds.}",
             r"\label{tab:cross_family_comparison}",
             r"\begin{tabular}{l|ccc|ccc|cc}",
             r"\toprule",
@@ -187,7 +188,8 @@ class CrossFamilyAnalyzer:
             r"\midrule",
         ]
 
-        for grp in ["G1", "G2", "G3", "G4", "G5", "G6"]:
+        active_groups = [g for g in ["G1", "G2", "G3", "G4", "G5", "G6", "G7"] if g in q_groups or g in l_groups]
+        for grp in active_groups:
             q = q_groups.get(grp, {})
             l = l_groups.get(grp, {})
             label = group_labels.get(grp, grp)
@@ -201,7 +203,7 @@ class CrossFamilyAnalyzer:
             l_ret = f"{l.get('retention_rate', 0.0)*100:.1f}\\%"
 
             regime_match = "Identical"
-            guard_effect = "Stabilized" if grp == "G6" else ("Severe Drift" if grp in ["G2", "G4"] else "Baseline")
+            guard_effect = "Near-Zero Drift" if grp in ["G6", "G7"] else ("Severe Drift" if grp in ["G2", "G4"] else "Baseline")
 
             lines.append(
                 f"{label} & {q_perf} & {q_drift} & {q_ret} & {l_perf} & {l_drift} & {l_ret} & {regime_match} & {guard_effect} \\\\"

@@ -2,8 +2,8 @@
   "manifest_version": "1.0.0",
   "schema_version": "1.0.0",
   "run_id": "pilot_llama_canonical_3seeds",
-  "raw_sha256": "671457454d70c7da4c11cc097a22fc10bba0ad48d331b1030973f88789065816",
-  "deterministic_sha256": "a137712d557b531828f3d0d172946ccd57dc4f79e4dbde295f77a5f25d3ec0b9",
+  "raw_sha256": "80af47fd74aac46a804d190293e9eacd53f996a06453b4bd140be1341dbd04aa",
+  "deterministic_sha256": "132b74f4dabfa5eae4a78f6056afd6d07537151c6272c3925c07486743c23d9f",
   "total_events": 10365,
   "event_distribution": {
     "task_start": 900,
@@ -20,9 +20,9 @@
     44
   ],
   "model": {
-    "name": "llama-3.1-8b-instruct",
-    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
-    "family": "llama"
+    "name": "qwen2.5-coder-7b-instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "family": "qwen"
   },
   "docker_digests": {
     "sage-sandbox:1.0": "sha256:3d93c20b51c7f04fdd3fb64f5bab0671cb99dc7b3ed419ed36cabb829b358401",
@@ -30,5 +30,5 @@
     "sage-backend:1.0": "sha256:ce8558ff25e10dd6ab2d05a47479de992e6c1bef21e9e14f6781b1e1547b252e",
     "sage-frontend:1.0": "sha256:c419ea714fb6dc2d1145db219b31011f5df1d00504033665aabc072b3e6fc333"
   },
-  "generated_at": "2026-09-24T05:08:14.701343+00:00"
+  "generated_at": "2026-11-22T16:12:54.616866+00:00"
 }

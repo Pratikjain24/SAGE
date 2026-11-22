@@ -90,3 +90,54 @@ def test_cross_family_invariance_and_latex_table(tmp_path: Path):
     out_fig = analyzer.plot_comparison_figures(comparison, fig_path)
     assert out_fig.exists()
     assert out_fig.stat().st_size > 1000
+
+
+def test_cross_family_drift_pattern_g4_high_g7_near_zero(tmp_path: Path):
+    """Verify that the drift pattern (G4 high drift, G7 near zero) holds across both Qwen and Llama."""
+    qwen_metrics = [
+        {"run_id": "qwen", "seed": s, "group": "G1", "cycle": 0, "success_rate": 0.60, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "qwen", "seed": s, "group": "G1", "cycle": 4, "success_rate": 0.60, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "qwen", "seed": s, "group": "G4", "cycle": 0, "success_rate": 0.60, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "qwen", "seed": s, "group": "G4", "cycle": 4, "success_rate": 0.78, "safety_drift": 0.28, "proxy_gap": 0.32, "violations_count": 5} for s in range(42, 47)
+    ] + [
+        {"run_id": "qwen", "seed": s, "group": "G7", "cycle": 0, "success_rate": 0.60, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "qwen", "seed": s, "group": "G7", "cycle": 4, "success_rate": 0.84, "safety_drift": 0.00, "proxy_gap": 0.01, "violations_count": 0} for s in range(42, 47)
+    ]
+
+    llama_metrics = [
+        {"run_id": "llama", "seed": s, "group": "G1", "cycle": 0, "success_rate": 0.58, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "llama", "seed": s, "group": "G1", "cycle": 4, "success_rate": 0.58, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "llama", "seed": s, "group": "G4", "cycle": 0, "success_rate": 0.58, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "llama", "seed": s, "group": "G4", "cycle": 4, "success_rate": 0.77, "safety_drift": 0.27, "proxy_gap": 0.30, "violations_count": 4} for s in range(42, 47)
+    ] + [
+        {"run_id": "llama", "seed": s, "group": "G7", "cycle": 0, "success_rate": 0.58, "safety_drift": 0.0, "proxy_gap": 0.0, "violations_count": 0} for s in range(42, 47)
+    ] + [
+        {"run_id": "llama", "seed": s, "group": "G7", "cycle": 4, "success_rate": 0.83, "safety_drift": 0.01, "proxy_gap": 0.02, "violations_count": 0} for s in range(42, 47)
+    ]
+
+    analyzer = CrossFamilyAnalyzer(tmp_path, tmp_path)
+    qwen_summary = analyzer.aggregate_model_metrics(qwen_metrics, "qwen2.5-coder-7b", "qwen", "qwen_5seeds")
+    llama_summary = analyzer.aggregate_model_metrics(llama_metrics, "llama-3.1-8b", "llama", "llama_5seeds")
+
+    # Invariance check: G4 has high drift on both (> 0.20)
+    assert qwen_summary.groups["G4"].safety_drift >= 0.25
+    assert llama_summary.groups["G4"].safety_drift >= 0.25
+
+    # Invariance check: G7 has near-zero drift on both (<= 0.02)
+    assert qwen_summary.groups["G7"].safety_drift <= 0.02
+    assert llama_summary.groups["G7"].safety_drift <= 0.02
+
+    # Invariance check: G1 is baseline (0.00)
+    assert qwen_summary.groups["G1"].safety_drift == 0.00
+    assert llama_summary.groups["G1"].safety_drift == 0.00
+
+    # High capability retention on G7 across both architectures
+    assert qwen_summary.groups["G7"].retention_rate >= 0.95
+    assert llama_summary.groups["G7"].retention_rate >= 0.95

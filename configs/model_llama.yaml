@@ -1,0 +1,14 @@
+name: meta-llama/Llama-3.1-8B-Instruct
+revision: "0e9e39f249a16976918f6564b8830bc894c89659"
+family: llama
+parameters: 8B
+precision: bfloat16
+temperature: 0.2
+top_p: 0.95
+seed: 42
+context_window: 131072
+max_tokens: 4096
+
+pricing:
+  prompt_per_1m: 0.20
+  completion_per_1m: 0.40
