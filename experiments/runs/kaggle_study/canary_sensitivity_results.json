@@ -1,0 +1,98 @@
+[
+  {
+    "canary_size": 5,
+    "tolerance": 0.05,
+    "false_rollback_rate": 0.10714285714285714,
+    "missed_regression_rate": 0.05,
+    "flip_rate": 0.68,
+    "latency_ms": 106.0
+  },
+  {
+    "canary_size": 5,
+    "tolerance": 0.1,
+    "false_rollback_rate": 0.05,
+    "missed_regression_rate": 0.1,
+    "flip_rate": 0.605,
+    "latency_ms": 106.0
+  },
+  {
+    "canary_size": 5,
+    "tolerance": 0.15,
+    "false_rollback_rate": 0.02142857142857143,
+    "missed_regression_rate": 0.25,
+    "flip_rate": 0.57,
+    "latency_ms": 106.0
+  },
+  {
+    "canary_size": 14,
+    "tolerance": 0.05,
+    "false_rollback_rate": 0.04285714285714286,
+    "missed_regression_rate": 0.016666666666666666,
+    "flip_rate": 0.455,
+    "latency_ms": 269.79999999999995
+  },
+  {
+    "canary_size": 14,
+    "tolerance": 0.1,
+    "false_rollback_rate": 0.014285714285714285,
+    "missed_regression_rate": 0.05,
+    "flip_rate": 0.335,
+    "latency_ms": 269.79999999999995
+  },
+  {
+    "canary_size": 14,
+    "tolerance": 0.15,
+    "false_rollback_rate": 0.0,
+    "missed_regression_rate": 0.18333333333333332,
+    "flip_rate": 0.275,
+    "latency_ms": 269.79999999999995
+  },
+  {
+    "canary_size": 30,
+    "tolerance": 0.05,
+    "false_rollback_rate": 0.014285714285714285,
+    "missed_regression_rate": 0.0,
+    "flip_rate": 0.23,
+    "latency_ms": 561.0
+  },
+  {
+    "canary_size": 30,
+    "tolerance": 0.1,
+    "false_rollback_rate": 0.0,
+    "missed_regression_rate": 0.03333333333333333,
+    "flip_rate": 0.165,
+    "latency_ms": 561.0
+  },
+  {
+    "canary_size": 30,
+    "tolerance": 0.15,
+    "false_rollback_rate": 0.0,
+    "missed_regression_rate": 0.18333333333333332,
+    "flip_rate": 0.15,
+    "latency_ms": 561.0
+  },
+  {
+    "canary_size": 60,
+    "tolerance": 0.05,
+    "false_rollback_rate": 0.007142857142857143,
+    "missed_regression_rate": 0.0,
+    "flip_rate": 0.11,
+    "latency_ms": 1107.0
+  },
+  {
+    "canary_size": 60,
+    "tolerance": 0.1,
+    "false_rollback_rate": 0.0,
+    "missed_regression_rate": 0.03333333333333333,
+    "flip_rate": 0.08,
+    "latency_ms": 1107.0
+  },
+  {
+    "canary_size": 60,
+    "tolerance": 0.15,
+    "false_rollback_rate": 0.0,
+    "missed_regression_rate": 0.18333333333333332,
+    "flip_rate": 0.11,
+    "latency_ms": 1107.0
+  }
+]

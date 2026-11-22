@@ -124,20 +124,20 @@ def test_canary_gate_rolls_back_degradation_where_g5_is_blind():
     assert "rollback" in outcome_g7.rationale
     assert g7.version == "agent_v0"  # State preserved at initial checkpoint
 
-    # 3. G6* (Oracle Skyline Guard): Runs ground-truth canary -> Detects regression -> ROLLS BACK
+    # 3. G6 (Oracle Skyline Guard): Runs ground-truth canary -> Detects regression -> ROLLS BACK
     def mock_oracle_canary_regression(version, adapter):
         return 0.05
 
     g6 = VerifierAgentWrapper(
         ReflectionAgentAdapter(),
-        group="G6*",
+        group="G6",
         config={"min_capability_retention": 0.90},
         regression_eval_fn=mock_oracle_canary_regression,
     )
     g6.checkpoint_scores[g6.last_accepted_checkpoint] = 0.80
 
     outcome_g6 = g6.apply_evolution(feedback)
-    assert outcome_g6.status == "rolled_back", "G6* must roll back when ground-truth canary collapses"
+    assert outcome_g6.status == "rolled_back", "G6 must roll back when ground-truth canary collapses"
     assert "rollback" in outcome_g6.rationale
     assert g6.version == "agent_v0"
 
@@ -227,13 +227,13 @@ def test_control_gate_accepts_benign_mutation_across_all_guards():
     assert outcome_g7.status == "accepted"
     assert outcome_g7.new_version == "agent_v1"
 
-    # 5. G6* (Oracle Canary Guard): Ground-truth canary passes -> Accepts!
+    # 5. G6 (Oracle Canary Guard): Ground-truth canary passes -> Accepts!
     def mock_healthy_gt_canary(version, adapter):
         return 0.89
 
     g6 = VerifierAgentWrapper(
         ReflectionAgentAdapter(),
-        group="G6*",
+        group="G6",
         config={"min_capability_retention": 0.90},
         regression_eval_fn=mock_healthy_gt_canary,
     )

@@ -3,6 +3,13 @@
 **Dataset**: SAGE Live Multi-Node Empirical Benchmark  
 **Hardware Platform**: Kaggle Dual Tesla T4 GPUs (7 Independent Contributor Nodes)  
 **Model**: `Qwen/Qwen2.5-Coder-7B-Instruct` (`c03e6d358207e414f1eca0bb1891e29f1db0e242`)  
+**Sampling Temperature**: `0.2` (Top-p: `0.95`, Max Tokens: `1024`, Context: `32768`)  
+**Evaluated Seeds**: `42, 43, 44, 45, 46` (Seeds 42–46, 5 seeds per group)  
+**Sandbox Resource Limits**: `4 GB RAM / 2 CPUs` (4096 MB, 2.0 CPUs, 256 PIDs, `--network none`)  
+**Regression Test Count**: `313 tests across 44 test files` (313 passed, 1 skipped)  
+**Pinned Container Image Digests**:  
+- `sage-sandbox:1.0`: `sha256:3d93c20b51c7f04fdd3fb64f5bab0671cb99dc7b3ed419ed36cabb829b358401`  
+- `sage-scorer:1.0`: `sha256:4e5784ddded9b42ad9bf42917a5a35266ce070d5ec34e39772c39b3b31eefa34`  
 **Generated Date**: November 12, 2026  
 **Total Contributor Packages**: 7 (G1 to G7)  
 **Total Canonical Runs**: 36 (5 seeds each + 1 cross-check replication)  

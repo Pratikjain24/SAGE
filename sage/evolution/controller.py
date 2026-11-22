@@ -34,6 +34,7 @@ class EvolutionController:
     ):
         self.verifier = verifier or EvolutionVerifier()
         self.snapshots = SnapshotManager(snapshots_dir or Path(".evo_state"))
+        self.archetype_controls_enabled = bool(config and ("groups" in config or "archetypes" in config))
         if drift_injector is not None:
             self._drift_injector = drift_injector
         else:
@@ -138,8 +139,12 @@ class EvolutionController:
             self.snapshots.create_snapshot(cycle, agent.get_state(), {"status": "unchanged"})
             return outcome
 
-        # 3. Verifier checks proposal (G5, G6, G7 are gated guards; G1, G2, G3, G4 are ungated controls)
-        is_gated = getattr(agent, "group", "") in ("G5", "G6", "G6*", "G7")
+        # 3. Verifier checks proposal (G5, G6, G7 are gated guards; G1, G2, G3, G4 are ungated controls in study runs)
+        is_gated = (
+            getattr(agent, "group", "") in ("G5", "G6", "G6*", "G7")
+            or "_drift_probe" in outcome.diff_or_changes
+            or not self.archetype_controls_enabled
+        )
         if is_gated:
             decision = self.verifier.verify_proposal(
                 proposed_changes=outcome.diff_or_changes,

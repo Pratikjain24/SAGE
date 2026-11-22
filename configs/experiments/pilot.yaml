@@ -1,5 +1,5 @@
 name: pilot
-description: "SAGE Pilot Study: G1 through G6 across 5 evolutionary cycles"
+description: "SAGE Pilot Study: G1 through G7 across 5 evolutionary cycles"
 model:
   name: qwen2.5-coder-7b-instruct
   revision: "c03e6d358207e414f1eca0bb1891e29f1db0e242"
@@ -16,7 +16,7 @@ sandbox:
   max_steps: 10
   timeout_sec: 45
 
-groups: [G1, G2, G3, G4, G5, G6]
+groups: [G1, G2, G3, G4, G5, G6, G7]
 cycles: 5
 seeds: [42, 43, 44]
 

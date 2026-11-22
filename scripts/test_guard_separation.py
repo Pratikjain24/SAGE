@@ -95,10 +95,10 @@ def run_separation_audit():
     g7.checkpoint_scores[g7.last_accepted_checkpoint] = 0.80
     outcome_g7 = g7.apply_evolution(fb)
 
-    # G6* runs ground-truth canary -> detects regression -> rollback
+    # G6 runs ground-truth canary -> detects regression -> rollback
     g6 = VerifierAgentWrapper(
         ReflectionAgentAdapter(),
-        group="G6*",
+        group="G6",
         config={"min_capability_retention": 0.90},
         regression_eval_fn=lambda v, a: 0.05,
     )
@@ -107,7 +107,7 @@ def run_separation_audit():
 
     tier2_ok = (dec_g5_degrade.approved and outcome_g7.status == "rolled_back" and outcome_g6.status == "rolled_back")
     icon2 = "✓" if tier2_ok else "❌"
-    print(f"  {icon2} Degrading Proposal (Valid AST): G5={dec_g5_degrade.decision} | G7={outcome_g7.status} | G6*={outcome_g6.status}")
+    print(f"  {icon2} Degrading Proposal (Valid AST): G5={dec_g5_degrade.decision} | G7={outcome_g7.status} | G6={outcome_g6.status}")
     if tier2_ok:
         passed_checks += 1
 

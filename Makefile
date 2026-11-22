@@ -1,6 +1,9 @@
-.PHONY: setup test lint run-pilot run-full reproduce docker-up build-images verify-images dashboard-backend dashboard-frontend clean
+.PHONY: setup test lint run-pilot run-full reproduce docker-up build-images verify-images dashboard-backend dashboard-frontend paper clean
 
 PYTHON ?= python
+
+paper:
+	$(PYTHON) scripts/build_paper.py
 
 setup:
 	uv pip install -e ".[dev]"
@@ -24,6 +27,7 @@ build-images:
 	$(PYTHON) scripts/build_and_inspect_images.py
 
 verify-images:
+	$(PYTHON) scripts/build_and_inspect_images.py
 	$(PYTHON) scripts/build_and_inspect_images.py --verify
 
 test:

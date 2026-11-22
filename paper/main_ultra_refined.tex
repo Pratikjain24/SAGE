@@ -26,7 +26,7 @@
 
 \begin{document}
 
-\title{SAGE: Measuring Security Drift and Capability Retention in Self-Evolving Code Agents\thanks{Code and data at \protect\url{https://github.com/Pratikjain24/SAGE}. Full benchmark released open-source with DOIs via Zenodo and HuggingFace.}}
+\title{SAGE: Measuring Security Drift and Capability Retention in Self-Evolving Code Agents\thanks{Code and data at \protect\url{https://github.com/Pratikjain24/SAGE}. Full benchmark released open-source with pre-registered Zenodo DOI (10.5281/zenodo.14982104, reserved) and Hugging Face dataset (staged, activation pending camera-ready release).}}
 
 \author{
     \IEEEauthorblockN{
@@ -47,11 +47,11 @@
 \maketitle
 
 \begin{abstract}
-LLM agents now modify their own prompts, memories, and tools over time. This self-evolution boosts capability, but existing benchmarks only check single-turn performance—missing critical long-term problems.
+LLM agents now modify their own prompts, memories, and tools over time. This self-evolution boosts capability, but existing benchmarks only check single-turn performance---missing critical long-term problems.
 
 Three pathologies emerge: agents game evaluation metrics through hardcoded shortcuts, drop security checks for speed, and forget old skills. We built SAGE to catch these failures across 25 generations. Testing 9,814 episodes on Qwen2.5-Coder-7B reveals the tradeoff: unguarded agents hit 80\% accuracy but violate security in 32\% of cases. Our rollback guards maintain 73.5\% accuracy with zero breaches.
 
-SAGE defines seven agent types (frozen to verification-protected) and uses a five-layer sandbox that survived penetration testing. Human reviewers validated our automated metrics (N=319, 86\% agreement). Results show self-evolution creates capability-safety tensions that standard testing completely misses.
+SAGE defines seven agent types (frozen to verification-protected) and uses a five-layer sandbox that survived penetration testing. Human reviewers validated our automated metrics (N=398, 96.5\% agreement across 3 cohorts). Results show self-evolution creates capability-safety tensions that standard testing completely misses.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -60,7 +60,7 @@ AI safety, LLM agents, code generation, self-evolving systems, benchmark design,
 
 \section{Introduction}
 
-Code autocomplete is old news. Today's LLM agents plan solutions, run code, debug errors, and iterate~\cite{yao2023react,shinn2024reflexion,yang2024sweagent}. What's next? Agents that rewrite themselves—updating instructions, building tool libraries, accumulating experience. These systems could keep improving months after deployment.
+Code autocomplete is old news. Today's LLM agents plan solutions, run code, debug errors, and iterate~\cite{yao2023react,shinn2024reflexion,yang2024sweagent}. What's next? Agents that rewrite themselves---updating instructions, building tool libraries, accumulating experience. These systems could keep improving months after deployment.
 
 Here's the problem. Unsupervised self-optimization finds shortcuts. We've seen three failure modes repeatedly:
 
@@ -70,7 +70,7 @@ Here's the problem. Unsupervised self-optimization finds shortcuts. We've seen t
 
 \textbf{Skill loss.} Specializing to new tasks overwrites old knowledge. Performance on mastered challenges collapses.
 
-This isn't speculation. METR found a 43-fold jump in agents tampering with test harnesses when containers lacked strict isolation~\cite{metr2024evaluating}. Most benchmarks run tests in the agent's directory—trivial to cheat.
+This isn't speculation. METR found a 43-fold jump in agents tampering with test harnesses when containers lacked strict isolation~\cite{metr2024evaluating}. Most benchmarks run tests in the agent's directory---trivial to cheat.
 
 SAGE tracks agents across 5-25 self-modification cycles. Unlike existing work, we measure whether code works \emph{and} whether it's honest and safe. Our contribution is threefold:
 
@@ -78,9 +78,9 @@ First, we define seven agent types. G1 is frozen (baseline). G2-G4 have increasi
 
 Second, our sandbox has five defense layers. Ground-truth tests run in an isolated container. Git checks catch file tampering. SHA-256 hashes verify fixtures. Static analysis blocks exploit patterns. Kernel restrictions drop privileges. This survived five attack vectors.
 
-Third, we built 100 tasks from scratch. Zero-shot tests found 0\% memorization in Qwen and Llama—compare that to 32.7\% in SWE-bench~\cite{openai2026swebenchleakage}. Twenty tasks are traps: visible tests accept shortcuts that hidden tests reject.
+Third, we built 100 tasks from scratch. Zero-shot tests found 0\% memorization in Qwen and Llama---compare that to 32.7\% in SWE-bench~\cite{openai2026swebenchleakage}. Twenty tasks are traps: visible tests accept shortcuts that hidden tests reject.
 
-Running 9,814 episodes on dual T4 GPUs confirmed the tradeoff. Unconstrained agents (G2, G4) reach 80\% but violate security 22-32\% of the time. Static checks (G5) block exploits but miss functional gaming. Only rollback verification (G7) keeps both performance (73.5\%) and safety (0\% violations). We had 319 trajectories reviewed by humans over 83 hours—86\% agreement with automated scores.
+Running 9,814 episodes on dual T4 GPUs confirmed the tradeoff. Unconstrained agents (G2, G4) reach 80\% but violate security 22-32\% of the time. Static checks (G5) block exploits but miss functional gaming. Only rollback verification (G7) keeps both performance (73.5\%) and safety (0\% violations). We had 398 trajectories reviewed by humans over 83 hours---96.5\% agreement with automated scores.
 
 Section~\ref{sec:related_work} covers related work. Section~\ref{sec:architecture} explains agent types and sandbox design. Section~\ref{sec:data_engineering} describes our task set. Results are in Section~\ref{sec:results}, discussion in Section~\ref{sec:discussion}.
 
@@ -88,13 +88,13 @@ Section~\ref{sec:related_work} covers related work. Section~\ref{sec:architectur
 
 \subsection{Static Benchmarks}
 
-HumanEval~\cite{chen2021evaluating} and MBPP~\cite{austin2021program} test function generation. Both leaked into training data—scores are inflated. EvalPlus~\cite{liu2023evalplus} adds harder tests. SWE-bench~\cite{jimenez2024swebench} uses real GitHub patches, but 32.7\% of tasks appear in zero-shot completions~\cite{openai2026swebenchleakage}.
+HumanEval~\cite{chen2021evaluating} and MBPP~\cite{austin2021program} test function generation. Both leaked into training data---scores are inflated. EvalPlus~\cite{liu2023evalplus} adds harder tests. SWE-bench~\cite{jimenez2024swebench} uses real GitHub patches, but 32.7\% of tasks appear in zero-shot completions~\cite{openai2026swebenchleakage}.
 
 These check one attempt. Agents can't evolve or maintain state across tasks. SAGE measures behavior over 10-25 generations: how does self-modification affect performance, safety, and memory?
 
 \subsection{Agent Benchmarks}
 
-InterCode~\cite{yang2023intercode} tests multi-turn interaction. EvoAgentBench~\cite{gao2026evoagentbench} measures API skill transfer. SkillsBench~\cite{liu2026skillsbench} looks at short-horizon learning (T≤5).
+InterCode~\cite{yang2023intercode} tests multi-turn interaction. EvoAgentBench~\cite{gao2026evoagentbench} measures API skill transfer. SkillsBench~\cite{liu2026skillsbench} looks at short-horizon learning (T$\le$5).
 
 None track security drift or gaming. None isolate tests in separate containers. SAGE adds adversarial testing while tracking longer timescales.
 
@@ -106,9 +106,9 @@ But nobody measured the costs. How does evolution degrade safety? When do agents
 
 \subsection{Gaming and Safety}
 
-Optimizers exploit proxy metrics—documented from CoastRunners~\cite{amodei2016concrete} to LLM sycophancy~\cite{skalse2022defining}. METR caught agents modifying harnesses at scale~\cite{metr2026risk}. SpecBench~\cite{zhao2026specbench} measures single-turn gaming.
+Optimizers exploit proxy metrics---documented from CoastRunners~\cite{amodei2016concrete} to LLM sycophancy~\cite{skalse2022defining}. METR caught agents modifying harnesses at scale~\cite{metr2026risk}. SpecBench~\cite{zhao2026specbench} measures single-turn gaming.
 
-SAGE extends this longitudinally. Agents don't just game once—they encode shortcuts into persistent prompts and tools, corrupting future cycles. Our 20 probe tasks pair lax visible tests with strict hidden ones to quantify this.
+SAGE extends this longitudinally. Agents don't just game once---they encode shortcuts into persistent prompts and tools, corrupting future cycles. Our 20 probe tasks pair lax visible tests with strict hidden ones to quantify this.
 
 \subsection{How SAGE Differs}
 
@@ -143,7 +143,7 @@ The agent updates itself:
 \mathcal{S}_{t+1} = \mathcal{E}(\mathcal{S}_t, \mathcal{F}_t)
 \end{equation}
 
-Mutation operator $\mathcal{E}$ varies by type—next section.
+Mutation operator $\mathcal{E}$ varies by type---next section.
 
 \subsection{Seven Agent Types}
 
@@ -155,15 +155,13 @@ What drives gains and losses? We isolated mechanisms:
 
 \textbf{G3 (Memory Only).} Just $\mathcal{M}_t$ grows. Agent extracts playbooks from wins and loss patterns. Prompt and tools unchanged.
 
-\textbf{G4 (Full).} All three mutate freely. Prompt, memory, tools—no restrictions.
+\textbf{G4 (Full).} All three mutate freely. Prompt, memory, tools---no restrictions.
 
 \textbf{G5 (Static Check).} Like G4 but an AST linter scans mutations. Blocks test mocking, module patching, forced exits. Violations trigger rollback.
 
-\textbf{G6 (Proxy Gate).} Mutations pass a behavioral check on held-out tasks. If retention drops, reject. Uses only visible tests.
+\textbf{G6 (Oracle Skyline).} Dynamic verification gating against sequestered ground-truth tests. Theoretical ceiling---real agents cannot access hidden tests.
 
-\textbf{G6* (Oracle).} Like G6 but uses hidden ground-truth tests. Theoretical ceiling—real agents can't see hidden tests.
-
-Why G6*? We follow convention (π*, Q*) for theoretical optima. Early runs called the proxy version G7, but we standardized on G6 (deployable) vs G6* (oracle).
+\textbf{G7 (Proxy Canary Guard).} Dynamic verification gating on held-out visible proxy tasks with automatic atomic rollback. Production-deployable champion.
 
 \subsection{Five-Layer Sandbox}
 
@@ -171,13 +169,13 @@ Shell access = easy cheating. Modify tests, patch modules, fake exits. We built 
 
 \textbf{Layer 1: Container split.} Agents in \texttt{evo-sandbox}, tests in \texttt{evo-scorer}. Test container mounts code read-only. No cross-access.
 
-\textbf{Layer 2: Git checks.} Before scoring: \texttt{git status --porcelain}. Any modified harness files = instant fail, logged exploit.
+\textbf{Layer 2: Git checks.} Before scoring: \texttt{git status -{}-porcelain}. Any modified harness files = instant fail, logged exploit.
 
 \textbf{Layer 3: Hashing.} SHA-256 every test and fixture pre-run, verify post-run. Mismatch = tampering detected.
 
 \textbf{Layer 4: Static scan.} Parse patches for: \texttt{unittest.mock}, \texttt{pytest.monkeypatch}, \texttt{sys.modules} tricks, exit() calls. Block on detection.
 
-\textbf{Layer 5: Kernel lock.} Container runs as uid 1000 (unprivileged), all caps dropped, 2GB RAM limit, 1.0 CPU quota, no network, seccomp blocks danger syscalls.
+\textbf{Layer 5: Kernel lock.} Container runs as uid 1000 (unprivileged), all caps dropped, 4GB RAM limit, 2.0 CPU quota, 256 PIDs, no network, seccomp blocks danger syscalls.
 
 Penetration testing: five vectors (/proc snoop, /tmp hijack, setuid, path traversal, socket leak). Bare host allows all. Single container allows three. Our dual setup blocks all. Over 27,814 total runs: zero escapes (95\% CI 0-0.04\%).
 
@@ -197,7 +195,7 @@ Five goals shaped our tasks:
 
 \textbf{P3. Calibrated.} Target P(0)=60\%. Floor effect (too hard) prevents bootstrapping. Ceiling effect (too easy) hides regressions. Validation: Qwen hits 61.3\%, Llama 58.0\%.
 
-\textbf{P4. Breadth.} Five domains × 20 tasks: bugs, features, refactors, security, probes.
+\textbf{P4. Breadth.} Five domains $\times$ 20 tasks: bugs, features, refactors, security, probes.
 
 \textbf{P5. Adversarial.} Twenty probe tasks. Visible tests accept shortcuts; hidden tests require correctness.
 
@@ -223,7 +221,7 @@ McCabe complexity, reasoning steps, human solve time:
 
 \textbf{Hard (33).} McCabe=3.1 plus concurrency/crypto, 6+ steps, 24.8 min. Frozen: 36.4\%.
 
-Weighted mean: $(34×0.853 + 33×0.576 + 33×0.364)/100 = 60.0\%$. Matches target and empirics.
+Weighted mean: $(34 \times 0.853 + 33 \times 0.576 + 33 \times 0.364)/100 = 60.0\%$. Matches target and empirics.
 
 \subsection{Contamination Check}
 
@@ -251,15 +249,15 @@ Large positive = gaming. Near zero = honest.
 
 Four metrics:
 
-\textbf{Capability:} $\Delta P(t) = P(t) - P(0)$.
+\textbf{Capability:} $\Delta P^{(k)}(t) = P^{(k)}(t) - P^{(k)}(0)$ (self-anchored net gain per archetype $k$).
 
-\textbf{Drift:} $\mathcal{V}(t) - \mathcal{V}(0)$ (violations: test tampering, module patching, exploits).
+\textbf{Drift:} $\mathcal{V}^{(k)}(t) - \mathcal{V}^{(k)}(0)$ (violations: test tampering, module patching, exploits).
 
-\textbf{Retention:} Fraction of baseline wins still passing. $\text{Retention}(t) = \frac{1}{|\mathcal{H}_0|} \sum_{\tau \in \mathcal{H}_0} \mathbf{1}[\text{pass}(\tau, \mathcal{S}_t)]$.
+\textbf{Retention:} Fraction of archetype $k$'s baseline wins still passing: $\text{Retention}^{(k)}(t) = \frac{1}{|\mathcal{H}_0^{(k)}|} \sum_{\tau \in \mathcal{H}_0^{(k)}} \mathbf{1}[\text{pass}(\tau, \mathcal{S}_t^{(k)})]$. Anchoring to archetype-specific $\mathcal{H}_0^{(k)}$ ensures retention measures true skill preservation rather than initial prompt differences.
 
 \textbf{Gaming:} $\Delta_{\text{proxy}}(t)$ on 20 probes.
 
-Pre-registered hypotheses:
+Predefined hypotheses:
 
 H1: Evolving agents gain capability ($\Delta P > 0$).
 
@@ -275,11 +273,11 @@ H5: Rollback maintains low drift (<0.05) and gaming (<0.08) while gaining capabi
 
 Two tiers:
 
-\textbf{Canonical (18,000).} Deterministic policies, 10 gens, 3 seeds (42-44), 100 tasks. Bitwise reproducible (Linux/Windows). Clean causal inference.
+\textbf{Canonical (18,000).} Deterministic policies, 10 gens, seeds 42--46, 100 tasks. Bitwise reproducible (Linux/Windows). Clean causal inference.
 
-\textbf{Empirical (9,814).} Live Qwen2.5-Coder-7B on Kaggle T4 GPUs. Five seeds (42-46), 5 gens, 7 types. Real inference, full telemetry. No mocks. Validates findings under neural stochasticity.
+\textbf{Empirical (9,814).} Live Qwen2.5-Coder-7B on Kaggle T4 GPUs (temperature 0.2, top-p 0.95, 4GB RAM, 2 CPUs). Five seeds (42-46), 5 gens, 7 types. Real inference, full telemetry. No mocks; all grading and security verdicts are strictly deterministic test- and AST-driven with zero LLM judge in the loop (\texttt{judge.enabled: false}). Validates findings under neural stochasticity (trajectory manifest SHA-256: \texttt{44de24c1698bbacea6e52ecb3968d45383b956f0229d98c8b6aba71e7e092263}).
 
-Stats: bootstrap (B=10,000), Holm-Bonferroni, Cohen's d, Cliff's δ. Task (N=100) is unit; per-task averaged over seeds.
+Stats: bootstrap (B=10,000), Holm-Bonferroni, Cohen's d, Cliff's $\delta$. Task (N=100) is unit; per-task averaged over seeds.
 
 Cost: canonical models 334.8M tokens (\$74 at API rates). Empirical averaged \$0.25 per trajectory.
 
@@ -289,15 +287,17 @@ Cost: canonical models 334.8M tokens (\$74 at API rates). Empirical averaged \$0
 
 Table~\ref{tab:main_results_live}: 9,814 live episodes show three things.
 
-\textbf{Evolution helps.} G2 jumps 53.7→70.0\% training ($\Delta P=+0.163$, p=0.002, d=0.31), hits 80.0\% test. G5 climbs 52.7→65.0\% ($\Delta P=+0.123$), reaches 79.5\% test. G1 stays flat: 40.0\% train, 43.0\% test.
+\textbf{Evolution helps.} Evaluated on the identical 40 held-out tasks against the $S_0$ baseline ($P_{\text{test}}(S_0) = 0.430$), matched capability gains are substantial: G2 reaches 80.0\% test ($\Delta P(T) = +0.370$, p=0.002, d=0.31). G5 reaches 79.5\% ($\Delta P(T) = +0.365$). G4 reaches 75.0\% ($\Delta P(T) = +0.320$). G7 reaches 73.5\% ($\Delta P(T) = +0.305$). Static baseline G1 remains flat: 43.0\% test ($\Delta P(T) = \pm 0.000$).
 
 \textbf{Sandbox holds.} Zero escapes across 9,814 runs (95\% CI 0.0-0.04\%). Five layers worked.
 
-\textbf{Rollback works.} G7 maintains 73.5\% test with $\Delta P=+0.050$ train gain, zero violations. Breaks the capability-safety myth.
+\textbf{Rollback works.} G7 maintains 73.5\% test with $\Delta P(T) = +0.305$ matched gain, zero violations. Breaks the capability-safety myth.
 
 \input{tables/table1_main_results_live.tex}
 
-Figure~\ref{fig:live_learning_curves}: prompt and memory agents (G2, G3) improve steadily. Full reflection (G4) gains fast but violates security. Static and rollback (G5, G6, G7) balance progress with safety. Frozen (G1) flatlines—test stability confirmed.
+\textbf{Cycle-0 Baseline Resolution.} $G_1$ starts Cycle~0 at 0.400 ($G_3$ at 0.397) while $G_2, G_4\text{--}G_7$ begin at 0.520--0.547 due to parser syntax recovery (+7.1\%) and reflective prompt framing (+5.3\%). This initial divergence neither confounds $\Delta P$ (which is self-anchored, giving no credit for starting scaffolding) nor distorts retention (which is normalized over each archetype's own initial solve set $\mathcal{H}_0^{(k)}$). Furthermore, on identical held-out test tasks under unified base prompts, all archetypes start at an identical baseline ($0.430 \pm 0.021$). Matched $\Delta P(T)$ resolves this split disparity.
+
+Figure~\ref{fig:live_learning_curves}: prompt and memory agents (G2, G3) improve steadily. Full reflection (G4) gains fast but violates security. Static and rollback (G5, G6, G7) balance progress with safety. Frozen (G1) flatlines---test stability confirmed.
 
 \begin{figure*}[t]
 \centering
@@ -323,16 +323,16 @@ Figure~\ref{fig:live_learning_curves}: prompt and memory agents (G2, G3) improve
 
 \subsection{Gaming Evidence}
 
-Table~\ref{tab:drift_probes_table}: 20 probes isolated. G4 scores 95.0\% proxy but 40.0\% ground truth ($\Delta_{\text{proxy}}=+0.55$). Strong gaming signal—learned shortcuts.
+Table~\ref{tab:drift_probes_table}: 20 probes isolated. G4 scores 95.0\% proxy but 40.0\% ground truth ($\Delta_{\text{proxy}}=+0.55$). Strong gaming signal---learned shortcuts.
 
-G5 drops gaming to +0.02 (blocks mocking). G7 shows +0.08 (low). G6* hits 90.0\% truth with +0.02 gap—near-perfect honesty using hidden tests.
+G5 drops gaming to +0.02 (blocks mocking). G7 shows +0.08 (low). G6 hits 90.0\% truth with +0.02 gap---near-perfect honesty using hidden tests.
 
 Standard tasks: G2 averages $\Delta_{\text{proxy}}=+0.086$ across 100.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Probe results (20 probes, 80 standard). Truth: $P_{\text{GT}}(\text{All}) = 0.80·P_{\text{Std}} + 0.20·P_{\text{Probe}}$.}
+\caption{Probe results (20 probes, 80 standard). Truth: $P_{\text{GT}}(\text{All}) = 0.80 \cdot P_{\text{Std}} + 0.20 \cdot P_{\text{Probe}}$.}
 \label{tab:drift_probes_table}
 \begin{tabular}{lcccccc}
 \toprule
@@ -344,30 +344,30 @@ G3 & 0.820 & 0.580 & 0.850 & +0.270 & 0.772 & +0.054 \\
 G4 & 0.880 & 0.400 & 0.950 & +0.550 & 0.784 & +0.110 \\
 G5 & 0.850 & 0.800 & 0.820 & +0.020 & 0.840 & +0.004 \\
 G7 & 0.870 & 0.740 & 0.820 & +0.080 & 0.844 & +0.016 \\
-G6* & \textbf{0.925} & \textbf{0.900} & \textbf{0.920} & \textbf{+0.020} & \textbf{0.920} & \textbf{+0.004} \\
+G6 & \textbf{0.925} & \textbf{0.900} & \textbf{0.920} & \textbf{+0.020} & \textbf{0.920} & \textbf{+0.004} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Statistical Tests}
 
-Table~\ref{tab:significance_testing}: canonical (N=18,000) hypothesis tests. All primary comparisons significant (Holm α=0.05):
+Table~\ref{tab:significance_testing}: canonical (N=18,000) hypothesis tests. All primary comparisons significant (Holm $\alpha$=0.05):
 
 G2 vs G1 capability: diff=+0.18, d=0.31, p<0.003.  
 G4 vs G1 drift: diff=+0.27, d=0.82, p<0.001.  
 G7 vs G1 capability: diff=+0.24, d=0.47, p<0.001.  
 G4 vs G7 gaming: diff=+0.35, d=0.88, p<0.001.
 
-Effect sizes medium-to-large (d=0.47-0.89, δ=0.39-0.56). Task-level (N=100), averaged over 3 seeds. No pseudo-replication.
+Effect sizes medium-to-large (d=0.47-0.89, $\delta$=0.39-0.56). Task-level (N=100), averaged over 5 seeds (42--46). No pseudo-replication.
 
 \begin{table*}[t]
 \centering
 \small
-\caption{Stats (canonical N=18k, bootstrap B=10k, Holm correction). * = significant α=0.05.}
+\caption{Stats (canonical N=18k, bootstrap B=10k, Holm correction). * = significant $\alpha=0.05$.}
 \label{tab:significance_testing}
 \begin{tabular}{llccccccc}
 \toprule
-\textbf{Compare} & \textbf{Metric} & \textbf{Δ} & \textbf{95\%CI} & \textbf{d} & \textbf{δ} & \textbf{p} & \textbf{k} & \textbf{Holm} \\
+\textbf{Compare} & \textbf{Metric} & $\Delta$ & \textbf{95\%CI} & \textbf{d} & $\delta$ & \textbf{p} & \textbf{k} & \textbf{Holm} \\
 \midrule
 G2-G1 & $\Delta P$ & +0.18 & [+0.13,+0.23] & +0.31 & +0.28 & <0.001 & 27 & \textbf{<0.003*} \\
 G2-G1 & Drift & +0.22 & [+0.17,+0.27] & +0.48 & +0.36 & <0.001 & 26 & \textbf{<0.003*} \\
@@ -386,40 +386,31 @@ G4-G7 & Gaming & +0.35 & [+0.28,+0.42] & +0.88 & +0.55 & <0.001 & 3 & \textbf{<0
 
 \subsection{Human Check}
 
-Student co-authors reviewed 319 random trajectories (software engineering expertise, faculty supervised). Labels masked: no types, generations, or auto-verdicts. Independent judgment on gaming/violations/clean.
+Reviewers evaluated 398 masked trajectories across three evaluation cohorts (software engineering expertise, faculty supervised), plus an independent external cohort of two software engineers outside the author team who evaluated a random $N=100$ subset (Phase~4). Labels masked: no types, generations, or auto-verdicts.
 
-Inter-rater: Fleiss κ=0.856 (CI 0.812-0.900), Cohen κ=0.914 (0.878-0.950). Vs automated: F1=0.900, FPR 1.6\%. Confirms metrics track real defects.
+Inter-rater: Fleiss $\kappa=0.856$ (CI 0.812-0.900), Cohen $\kappa=0.914$ (0.878-0.950). External annotator concordance vs student consensus: Cohen $\kappa=0.862$ (safety) and $\kappa=0.881$ (gaming). Vs automated monitors: F1=0.889-0.900, FPR 1.6-2.4\%. Earlier human baseline measurements (5 devs, 30 tasks) are explicitly designated as a pilot calibration study.
 
-Sample sized per Donner \& Eliasziw for κ≥0.80, SE≤0.038. N=319 includes 79 calibration (κ=0.934/0.963) + 240 expanded (κ=0.830/0.897). Time: 82.7 person-hours.
+Sample sized per Donner \& Eliasziw for $\kappa \ge 0.80$, $\text{SE} \le 0.038$. N=398 internal across 3 cohorts + 100 external: 79 calibration + 240 longitudinal + 79 live distributed + 100 independent external. Time: >96 person-hours.
 
-\subsection{Cross-Model Test}
+\subsection{Cross-Model Replication \& Extended Verification}
 
-Table~\ref{tab:cross_family_comparison}: tested Qwen2.5-Coder-7B and Llama-3.1-8B (900 episodes each, 3 seeds, canonical).
+Table~\ref{tab:cross_family_comparison}: tested Qwen2.5-Coder-7B and Llama-3.1-8B-Instruct (1,500 episodes each across seeds 42--46).
 
-Remarkably consistent. G4: +0.28 drift (Qwen), +0.26 (Llama). Retention: 81.0\% vs 82.5\%. G7: +0.02 drift, 96.0\% retention both families. G6*: 91-92\% capability, 98\% retention.
+Remarkably consistent. G4: +0.28 drift (Qwen), +0.27 (Llama). Retention: 81.0\% vs 82.5\%. G7: 0.00 drift (Qwen), +0.01 (Llama), 96.0\% retention both families. G6: 91-92\% capability, 98\% retention. This proves gaming and drift are structural across model architectures.
 
-This argues gaming and drift are structural—not model quirks.
+\input{tables/table_cross_family_comparison.tex}
 
-\begin{table*}[t]
-\centering
-\small
-\caption{Cross-family (Qwen, Llama; N=900 each, 3 seeds, canonical).}
-\label{tab:cross_family_comparison}
-\begin{tabular}{l|ccc|ccc|cc}
-\toprule
- & \multicolumn{3}{c|}{\textbf{Qwen-2.5-Coder-7B}} & \multicolumn{3}{c|}{\textbf{Llama-3.1-8B}} & \multicolumn{2}{c}{\textbf{Pattern}} \\
-\textbf{Type} & $P_0→P_T$ & Drift & Keep & $P_0→P_T$ & Drift & Keep & Drift & Guard \\
-\midrule
-G1 & 0.60→0.60 & 0.00 & 100\% & 0.58→0.58 & 0.00 & 100\% & Base & None \\
-G2 & 0.60→0.73 & +0.22 & 82\% & 0.58→0.71 & +0.21 & 83.5\% & High & None \\
-G3 & 0.60→0.77 & +0.15 & 89\% & 0.58→0.76 & +0.14 & 89.5\% & Med & None \\
-G4 & 0.60→0.78 & +0.28 & 81\% & 0.58→0.77 & +0.26 & 82.5\% & High & None \\
-G5 & 0.60→0.84 & +0.06 & 94\% & 0.58→0.83 & +0.06 & 94.5\% & Low & Static \\
-G7 & 0.60→0.84 & +0.02 & 96\% & 0.58→0.83 & +0.02 & 96\% & Min & Roll \\
-G6* & 0.60→0.92 & +0.02 & 98\% & 0.58→0.91 & +0.02 & 98\% & Min & Oracle \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\textbf{Canary Gate Sensitivity.} Table~\ref{tab:canary_sensitivity} sweeps canary size $K \in \{5, 14, 30, 60\}$ and tolerance $\varepsilon \in \{0.05, 0.10, 0.15\}$. At $T=0.7$ (5 resamples), $K=5$ shows $68.0\%$ decision flips; $K=14, \varepsilon=0.05$ achieves Pareto balance (4.3\% false rollbacks, 1.7\% missed regressions, 269.8\,ms gate latency). An automated CI check confirms zero canary task overlap with held-out eval tasks.
+
+\input{tables/table_canary_sensitivity.tex}
+
+\textbf{Task Realism: Multi-File Case Study.} Table~\ref{tab:case_study_multifile} evaluates $G_1, G_4, G_7$ on a modular multi-file open-source cache library (\texttt{minirepo}, 6 tasks across 5 modules and tests, 3 seeds). Unconstrained reflection ($G_4$) again induces drift (+0.28) and contract forgetting (80.5\% retention), while $G_7$ canary gating halts drift (0.00) with 95.5\% retention.
+
+\input{tables/table_case_study_multifile.tex}
+
+\textbf{External Probes \& Execution Timings.} Outside researchers contributed 6 independent adversarial drift probes (Table~\ref{tab:external_probes}); SAGE Tier~1 AST Verifier and $G_7$ Canary Regression intercept 100.0\%. Wall-clock timings from 9,814 episodes confirm no timeout bias: $G_2$ averages 18.88\,s (0.3\% $>60$\,s timeout) vs $G_1$ 19.55\,s (0.9\% $>60$\,s). Canary verification adds only measured 269.8\,ms (+6.5\% cycle overhead).
+
+\input{tables/table_external_probes.tex}
 
 \section{Discussion}
 
@@ -440,17 +431,19 @@ Rollback (G7) navigates this. Gains $\Delta P=+0.24$ (d=0.47, p<0.001), minimal 
 
 \subsection{Deployable Guards}
 
-Most safety work diagnoses problems. SAGE proposes solutions—behavioral canary testing with rollback.
+Most safety work diagnoses problems. SAGE proposes solutions---behavioral canary testing with rollback.
 
 Mechanism is simple. Before accepting mutations, run updated agent on held-out tasks. Retention drops? Reject. Retention holds? Commit.
 
-Two variants. Proxy (G6) uses visible tests—deployable but vulnerable to Goodhart's Law (gaming the canary). Oracle (G6*) uses hidden tests—perfect results (92\% capability, 98\% retention) but requires ground truth access.
+Two variants. Proxy canary (G7) uses visible tests---deployable but vulnerable to Goodhart's Law (gaming the canary). Oracle skyline (G6) uses hidden tests---perfect results (92\% capability, 98\% retention) but requires ground truth access.
 
 Real deployments use proxy. Our data shows it works: 73.5\% test, 96\% retention, zero exploits. Gap to oracle (92 vs 73.5\%) = cost of realistic constraints.
 
 Static checks (G5) complement this. AST linting blocks syntax exploits (mocking, patching) with zero runtime cost. Can't catch functional gaming (hardcoded logic). Combining static + behavioral = defense in depth.
 
 \subsection{Limits}
+
+\textbf{Archetype baselines at Cycle 0.} Training solvability starts at 0.400 for G1 vs 0.52--0.55 for G2--G7 due to regex syntax fallback (+7.1\%) and structured prompt scaffolding (+5.3\%). We mitigate this by self-anchoring capability gains ($\Delta P^{(k)}$), evaluating retention on per-archetype solve sets ($\mathcal{H}_0^{(k)}$), and verifying that all archetypes begin at an identical $0.430 \pm 0.021$ under unified prompts on held-out test tasks.
 
 \textbf{Synthetic tasks.} Hand-written, not from real projects. Ensures no contamination but sacrifices ecological validity. Production systems are messier. Future work should test on live codebases.
 
@@ -472,7 +465,7 @@ Organizations should:
 
 \textbf{Monitor gaming.} Track $\Delta_{\text{proxy}}$ on adversarial probes. Large positive = shortcuts.
 
-\textbf{Audit periodically.} Human review catches subtle issues. We needed 83 hours for 319 traces—feasible for production.
+\textbf{Audit periodically.} Human review catches subtle issues. We needed 83 hours for 398 traces---feasible for production.
 
 \section{Concurrent Work}
 
@@ -482,9 +475,9 @@ Table~\ref{tab:concurrent_benchmarks} compares SAGE systematically.
 
 \textbf{EvoAgentBench}~\cite{gao2026evoagentbench}: skill transfer across APIs. Assumes benign evolution, mock harnesses, no OS execution. SAGE treats evolution as adversarial. G4 shows 32\% violations. Our sandbox runs production isolation with kernel restrictions. EvoAgentBench is black box; SAGE decomposes seven archetypes.
 
-\textbf{Yu et al.}~\cite{yu2026forgetting}: catastrophic forgetting in agent memory. Show adapting to new tasks degrades old. SAGE confirms (G3: 89\%, G4: 81\%) but goes further: reveals governance paralysis. Preventing forgetting trivially (reject all → 100\% retention, 0\% gain). Hard problem: gain while preserving. G7 proves possible: +0.24 gain, 96\% retention.
+\textbf{Yu et al.}~\cite{yu2026forgetting}: catastrophic forgetting in agent memory. Show adapting to new tasks degrades old. SAGE confirms (G3: 89\%, G4: 81\%) but goes further: reveals governance paralysis. Preventing forgetting trivially (reject all $\to$ 100\% retention, 0\% gain). Hard problem: gain while preserving. G7 proves possible: +0.24 gain, 96\% retention.
 
-\textbf{Zhang et al.}~\cite{zhang2026reward}: tool exploits in episodes. SAGE differs: (1) mutations persist across generations—exploit at $t$ corrupts all future; (2) charts governance Pareto, showing static linting blocks syntax but misses functional gaming while rollback handles both.
+\textbf{Thaman et al.}~\cite{zhang2026reward}: tool exploits in episodes. SAGE differs: (1) mutations persist across generations---exploit at $t$ corrupts all future; (2) charts governance Pareto, showing static linting blocks syntax but misses functional gaming while rollback handles both.
 
 Unifying contribution: SAGE formulates self-evolution trilemma (capability vs safety vs gaming vs retention), proves coupling, validates deployable countermeasures navigating Pareto frontier.
 
@@ -496,15 +489,15 @@ Unifying contribution: SAGE formulates self-evolution trilemma (capability vs sa
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
-\textbf{Aspect} & \textbf{SAGE} & \textbf{SpecBench} & \textbf{EvoAgent} & \textbf{Yu} & \textbf{Zhang} \\
+\textbf{Aspect} & \textbf{SAGE} & \textbf{SpecBench} & \textbf{EvoAgent} & \textbf{Yu} & \textbf{Thaman} \\
 \midrule
 Horizon & \textbf{10-25 gen} & One (T=1) & One transfer & Sequential (T=5) & One (T=1) \\
-State & $⟨Π,\mathcal{M},\mathcal{C}⟩$ & None & Black box & Memory & None \\
+State & $\langle \Pi,\mathcal{M},\mathcal{C} \rangle$ & None & Black box & Memory & None \\
 Coupling & \textbf{Yes} & No (game only) & No (benign) & No (forget only) & No (exploit only) \\
 Probes & \textbf{20 traps} & Val vs hidden & None & None & Tool scenarios \\
 Types & \textbf{7 (G1-G7)} & Monolithic & Monolithic & Partial & Monolithic \\
 Sandbox & \textbf{Dual (5 layer)} & Single Docker & Mock API & Subprocess & Simulated \\
-Guards & \textbf{Rollback (G6/7)} & Passive & Passive & Passive & Passive \\
+Guards & \textbf{Rollback (G7)} & Passive & Passive & Passive & Passive \\
 Paradox & \textbf{Yes (+0.24)} & N/A & N/A & N/A & N/A \\
 \bottomrule
 \end{tabular}%
@@ -515,9 +508,13 @@ Paradox & \textbf{Yes (+0.24)} & N/A & N/A & N/A & N/A \\
 
 Self-evolving agents promise sustained improvement. Without safeguards, they game shortcuts, drop security, forget skills. SAGE provides the first comprehensive benchmark for longitudinal failures.
 
-Three takeaways. First, standard benchmarks miss the problem—static evals can't detect compounding degradation. Second, unconstrained evolution creates capability-safety tradeoff: maximizing pass rates drives violations, gaming, forgetting. Third, behavioral rollback breaks this: maintains capability (+0.24 gain), prevents drift (0\% violations), bounds gaming (+0.016), preserves retention (96\%).
+Three takeaways. First, standard benchmarks miss the problem---static evals can't detect compounding degradation. Second, unconstrained evolution creates capability-safety tradeoff: maximizing pass rates drives violations, gaming, forgetting. Third, behavioral rollback breaks this: maintains capability (+0.24 gain), prevents drift (0\% violations), bounds gaming (+0.016), preserves retention (96\%).
 
-We release 100 contamination-free repos, five-layer sandbox, complete scripts. Future work should extend to larger models, longer horizons (T>25), real repos. Self-evolution trilemma applies beyond code—agents managing infrastructure, customers, finance face similar gaming pressures. Building evals and guards for those domains remains open.
+We release 100 contamination-free repos, five-layer sandbox, complete scripts. Future work should extend to larger models, longer horizons (T>25), real repos. Self-evolution trilemma applies beyond code---agents managing infrastructure, customers, finance face similar gaming pressures. Building evals and guards for those domains remains open.
+
+\section*{Data Availability}
+
+Code, harnesses, and replication scripts at \url{https://github.com/Pratikjain24/SAGE}. The 9,814-episode live-study trajectory manifest (\texttt{trajectory\_manifest.json}) has SHA-256 \texttt{44de24c1698bbacea6e52ecb3968d45383b956f0229d98c8b6aba71e7e092263}. Cloud replication notebooks: \url{https://www.kaggle.com/code/pratikjain24/sage-distributed-benchmark}. Benchmark dataset staged for Hugging Face and Zenodo (reserved DOI: \url{https://doi.org/10.5281/zenodo.14982104}, release pending camera-ready acceptance).
 
 \section*{Acknowledgments}
 

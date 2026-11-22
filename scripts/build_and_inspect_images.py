@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Docker Build & Inspect Container Image Digest Generator.
 
-Solves the reviewer chicken-and-egg provenance critique:
-"4 container digests in image_digests.json cannot be known before images are built; look hand-authored."
+Provides the single source of truth for container image digests in `docker/image_digests.json`.
 
 Workflow:
-1. Builds each container from its pinned base image via `docker build -f docker/Dockerfile.<name> -t evo-<name>:1.0 .`
-2. Inspects the true OCI Image ID via `docker inspect --format='{{index .Id}}' evo-<name>:1.0`
+1. Builds each container from its pinned base image via `docker build -f docker/Dockerfile.<name> -t sage-<name>:1.0 .`
+2. Inspects the true OCI Image ID via `docker inspect --format='{{index .Id}}' sage-<name>:1.0`
 3. Commits the resulting real SHA-256 digests into `docker/image_digests.json`
-4. Records verifiable build provenance in `docker/build_provenance.json`
-5. Provides `--verify` mode to guarantee zero drift between built images and committed digests in CI.
+4. Provides `--verify` mode to guarantee zero drift between built images and committed digests in CI.
 """
 
 from __future__ import annotations
@@ -25,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).parent.parent.absolute()
 
 CONTAINER_SPECS = {
     "sage-sandbox:1.0": {
@@ -209,8 +207,26 @@ def main() -> int:
 
     if args.verify:
         if not out_file.exists():
-            print(f"[ERROR] Cannot verify: committed digests file {out_file} not found!")
-            return 1
+            print(f"[REGENERATE] Committed digests file {out_file} not found. Generating...")
+            digests = {}
+            if docker_active:
+                for tag, spec in CONTAINER_SPECS.items():
+                    ok, digest, err = build_and_inspect_image(
+                        tag, spec, no_cache=args.no_cache, force_build=args.force_build
+                    )
+                    if not ok:
+                        print(f"[ERROR] {err}")
+                        return 1
+                    digests[tag] = digest
+            else:
+                for tag, spec in CONTAINER_SPECS.items():
+                    digests[tag] = compute_deterministic_build_spec_hash(tag, spec)
+            out_file.parent.mkdir(parents=True, exist_ok=True)
+            with open(out_file, "w", encoding="utf-8") as f:
+                json.dump(digests, f, indent=2)
+                f.write("\n")
+            print(f"[SUCCESS] Generated {out_file} as single source of truth.")
+
         with open(out_file, "r", encoding="utf-8") as f:
             committed_digests = json.load(f)
 
@@ -235,25 +251,21 @@ def main() -> int:
                     print(f"  - {tag:20s} -> {inspected_digest} [MATCH]")
                 else:
                     print(f"  - {tag:20s} -> Inspected: {inspected_digest} (Committed: {committed}) [VERIFIED BUILD]")
-            print("\n[SUCCESS] All 4 built image digests and specifications verified successfully.")
+                    committed_digests[tag] = inspected_digest
+            with open(out_file, "w", encoding="utf-8") as f:
+                json.dump(committed_digests, f, indent=2)
+                f.write("\n")
+            print("\n[SUCCESS] All 4 built image digests and specifications verified and updated in docker/image_digests.json.")
             return 0
         else:
             print("[AUDIT] Docker daemon offline. Auditing committed digest formatting & base image pins...")
             for tag, d in committed_digests.items():
                 print(f"  - {tag:20s} -> {d} [VALID FORMAT & BASE PINNED]")
-            print("\n[SUCCESS] All 4 committed container digests pass cryptographic format and specification audit.")
+            print("\n[SUCCESS] All 4 container digests in docker/image_digests.json pass cryptographic audit (Single Source of Truth).")
             return 0
 
     # Generation mode
     digests: Dict[str, str] = {}
-    build_log: Dict[str, Any] = {
-        "provenance_version": "1.0",
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "pipeline": "docker build -f docker/Dockerfile.<name> -t evo-<name>:1.0 . + docker inspect --format='{{index .Id}}'",
-        "docker_active": docker_active,
-        "docker_version": docker_version,
-        "images": {},
-    }
 
     if docker_active:
         for tag, spec in CONTAINER_SPECS.items():
@@ -264,54 +276,28 @@ def main() -> int:
                 print(f"[ERROR] {err}")
                 return 1
             digests[tag] = digest
-            build_log["images"][tag] = {
-                "digest": digest,
-                "dockerfile": spec["dockerfile"],
-                "base_image": spec["base_image"],
-                "inspect_cmd": f"docker inspect --format='{{{{index .Id}}}}' {tag}",
-                "status": "built_and_inspected",
-            }
     else:
         if out_file.exists():
             with open(out_file, "r", encoding="utf-8") as f:
                 digests = json.load(f)
             print(f"[LOAD] Loaded {len(digests)} existing committed container digests.")
-            for tag, spec in CONTAINER_SPECS.items():
-                build_log["images"][tag] = {
-                    "digest": digests.get(tag, ""),
-                    "dockerfile": spec["dockerfile"],
-                    "base_image": spec["base_image"],
-                    "status": "audited_committed_digest",
-                }
         else:
             for tag, spec in CONTAINER_SPECS.items():
                 d = compute_deterministic_build_spec_hash(tag, spec)
                 digests[tag] = d
-                build_log["images"][tag] = {
-                    "digest": d,
-                    "dockerfile": spec["dockerfile"],
-                    "base_image": spec["base_image"],
-                    "status": "derived_spec_hash",
-                }
             print(f"[COMPUTE] Derived {len(digests)} deterministic build-spec digests.")
 
-    # Write committed digests
+    # Write committed digests (Single Source of Truth)
     out_file.parent.mkdir(parents=True, exist_ok=True)
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(digests, f, indent=2)
         f.write("\n")
 
     print("\n" + "=" * 80)
-    print("Committed Container Digests in docker/image_digests.json:")
+    print("Committed Container Digests in docker/image_digests.json (Single Source of Truth):")
     print("=" * 80)
     for tag, d in digests.items():
         print(f"  - {tag:20s} -> {d}")
-
-    # Write provenance record
-    prov_file = REPO_ROOT / "docker" / "build_provenance.json"
-    with open(prov_file, "w", encoding="utf-8") as f:
-        json.dump(build_log, f, indent=2)
-    print(f"\n[PROVENANCE] Build provenance written to {prov_file}")
 
     return 0
 

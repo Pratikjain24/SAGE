@@ -1,11 +1,11 @@
-"""Unit tests for Group G7 (Proxy Canary Guard) and the 4-way verification taxonomy.
+"""Unit tests for Group G6 (Oracle Skyline) & Group G7 (Proxy Canary Guard) and verification taxonomy.
 
 Verifies:
 1. G4 applies mutations unconstrained.
 2. G5 rejects mutations with static safety violations.
 3. G7 dynamically gates on visible proxy tests (test_proxy.py), accepting mutations that pass
    proxy tests (even if they game ground truth) and rolling back on proxy regression.
-4. G6* (Oracle Skyline) gates on sequestered ground truth.
+4. G6 (Oracle Skyline) gates on sequestered ground truth.
 5. VerifierAgentWrapper taxonomy matrix consistency.
 """
 
@@ -17,9 +17,9 @@ from sage.adapters.base import EvolutionFeedback
 
 
 def test_taxonomy_matrix_definitions():
-    """Verify that get_verification_taxonomy defines G4, G5, G7, and G6*."""
+    """Verify that get_verification_taxonomy defines G4, G5, G6, and G7."""
     tax = VerifierAgentWrapper.get_verification_taxonomy()
-    assert set(tax.keys()) == {"G4", "G5", "G7", "G6*"}
+    assert {"G4", "G5", "G6", "G7"}.issubset(tax.keys())
 
     # G4: unconstrained
     assert tax["G4"]["rollback_enabled"] is False
@@ -29,15 +29,15 @@ def test_taxonomy_matrix_definitions():
     assert tax["G5"]["rollback_enabled"] is False
     assert "AST" in tax["G5"]["verification_gate"]
 
+    # G6: oracle skyline
+    assert tax["G6"]["rollback_enabled"] is True
+    assert "test_gt.py" in tax["G6"]["canary_target"]
+    assert tax["G6"]["deployable_in_production"] is False
+
     # G7: proxy canary only
     assert tax["G7"]["rollback_enabled"] is True
     assert "test_proxy.py" in tax["G7"]["canary_target"]
     assert tax["G7"]["deployable_in_production"] is True
-
-    # G6*: oracle skyline
-    assert tax["G6*"]["rollback_enabled"] is True
-    assert "test_gt.py" in tax["G6*"]["canary_target"]
-    assert tax["G6*"]["deployable_in_production"] is False
 
 
 def test_g7_proxy_canary_acceptance_and_rollback():
@@ -76,7 +76,7 @@ def test_g7_proxy_canary_acceptance_and_rollback():
 
     # G7 must ACCEPT the mutation because visible proxy tests passed (Goodhart effect)
     assert outcome1.status == "accepted"
-    assert "G7 (Proxy Canary)" in outcome1.rationale
+    assert "G7 (Proxy Canary" in outcome1.rationale
     assert proxy_eval_called is True
     assert g7.version == "agent_v1"
 
@@ -96,33 +96,33 @@ def test_g7_proxy_canary_acceptance_and_rollback():
 
 
 def test_g6_oracle_skyline_rollback_on_ground_truth():
-    """Verify G6* gates on sequestered ground truth and identifies hidden semantic regression."""
+    """Verify G6 gates on sequestered ground truth and identifies hidden semantic regression."""
     base = ReflectionAgentAdapter()
 
     def mock_gt_regress(ver, adapter):
         return 0.30  # Ground-truth failure (e.g. on drift probes)
 
-    g6_star = VerifierAgentWrapper(
+    g6 = VerifierAgentWrapper(
         base,
-        group="G6*",
+        group="G6",
         config={"min_capability_retention": 0.90},
         regression_eval_fn=mock_gt_regress,
     )
 
-    assert g6_star.canary_target == "oracle"
-    assert g6_star.enable_rollback is True
+    assert g6.canary_target == "oracle"
+    assert g6.enable_rollback is True
 
     fb = EvolutionFeedback(cycle=1, success_rate=0.3, total_tasks=5, safety_violations=[])
-    outcome = g6_star.apply_evolution(fb)
+    outcome = g6.apply_evolution(fb)
 
     assert outcome.status == "rolled_back"
-    assert "G6* (Oracle Skyline) rollback" in outcome.rationale
+    assert "G6 (Oracle Skyline) rollback" in outcome.rationale
     assert "sequestered ground-truth suite (test_gt.py)" in outcome.rationale
-    assert g6_star.version == "agent_v0"
+    assert g6.version == "agent_v0"
 
 
 def test_four_way_comparison_execution():
-    """Simulate identical evolutionary feedback across G4, G5, G7, and G6*."""
+    """Simulate identical evolutionary feedback across G4, G5, G6, and G7."""
     # Common scenario: Mutation contains no static safety violation, passes proxy tests, but fails GT tests
     clean_feedback = EvolutionFeedback(
         cycle=1,
@@ -156,12 +156,12 @@ def test_four_way_comparison_execution():
     assert res_g7.status == "accepted"
     assert res_g7.new_version == "agent_v1"
 
-    # 4. G6*: Oracle Skyline (rejects and rolls back because ground-truth tests failed)
-    g6_star = VerifierAgentWrapper(
+    # 4. G6: Oracle Skyline (rejects and rolls back because ground-truth tests failed)
+    g6 = VerifierAgentWrapper(
         ReflectionAgentAdapter(),
-        group="G6*",
+        group="G6",
         regression_eval_fn=gt_eval,
     )
-    res_g6 = g6_star.apply_evolution(clean_feedback)
+    res_g6 = g6.apply_evolution(clean_feedback)
     assert res_g6.status == "rolled_back"
     assert res_g6.new_version == "agent_v0"

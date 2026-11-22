@@ -444,7 +444,14 @@ class TaskExecutor:
             # Workspace Pruning: Delete completed task directory to prevent disk exhaustion (Kaggle 20GB limit)
             if self.prune_workspaces and task_ws.exists():
                 try:
-                    shutil.rmtree(task_ws, ignore_errors=True)
+                    import stat
+                    def _on_rm_error(func, path, exc_info):
+                        try:
+                            os.chmod(path, stat.S_IWRITE)
+                            func(path)
+                        except Exception:
+                            pass
+                    shutil.rmtree(task_ws, onerror=_on_rm_error)
                 except Exception:
                     pass
 

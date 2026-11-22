@@ -74,16 +74,24 @@ def _execute_with_process_group_timeout(cmd: str | List[str], timeout_seconds: f
 
 def _cleanup_between_seeds(workspace_dir: str) -> None:
     """Clean scratch state between seeds to prevent cross-contamination."""
+    import stat
+    def _on_rm_error(func, path, exc_info):
+        try:
+            os.chmod(path, stat.S_IWRITE)
+            func(path)
+        except Exception:
+            pass
+
     scratch_dirs = ["__pycache__", ".pytest_cache", "scratch", "tmp", ".hypothesis"]
     for d in scratch_dirs:
         target = os.path.join(workspace_dir, d)
         if os.path.exists(target):
-            shutil.rmtree(target, ignore_errors=True)
+            shutil.rmtree(target, onerror=_on_rm_error)
         # Also clean recursively within workspace
         try:
             for p in Path(workspace_dir).rglob(d):
                 if p.is_dir():
-                    shutil.rmtree(p, ignore_errors=True)
+                    shutil.rmtree(p, onerror=_on_rm_error)
         except Exception:
             pass
 

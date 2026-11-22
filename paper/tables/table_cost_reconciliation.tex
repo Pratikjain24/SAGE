@@ -1,9 +1,10 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{\textbf{Comprehensive Compute Cost Accounting and Benchmark Token Footprint Reconciliation}. Rigorous reconciliation between the pilot calibration cohort ($N=900$ task runs) and the completed full-scale benchmark trajectory suite ($N=18{,}000$ evaluations). Tariff rates follow standard commercial pinned pricing for \texttt{Qwen2.5-Coder-7B} (\$0.20/1M prompt input tokens, \$0.40/1M completion output tokens; blended rate \$0.22--\$0.24/1M). Crucially, $G_6$'s cost column comprehensively includes all auxiliary canary verification tokens (+6.35M tokens across 10-task historical regression re-evaluations prior to mutation commit), proving that dynamic verification incurs only a modest $+7.2\%$ compute overhead (+\$0.0004/task) over unconstrained $G_4$ while eliminating specification gaming. The standardized benchmark token footprint across all 18,000 canonical episodes is 334.8M tokens (\$73.95 USD equivalent), landing squarely within the pre-registered \$18--\$144 budget.}
+\caption{\textbf{Comprehensive Compute Cost Accounting and Benchmark Token Footprint Reconciliation}. Rigorous reconciliation between the pilot calibration cohort ($N=900$ task runs) and the completed full-scale benchmark trajectory suite ($N=18{,}000$ evaluations). Tariff rates follow standard commercial pinned pricing for \texttt{Qwen2.5-Coder-7B} (\$0.20/1M prompt input tokens, \$0.40/1M completion output tokens; blended rate \$0.22--\$0.24/1M). Crucially, $G_6$'s cost column comprehensively includes all auxiliary canary verification tokens (+6.35M tokens across 10-task historical regression re-evaluations prior to mutation commit), proving that dynamic verification incurs only a modest $+7.2\%$ compute overhead (+\$0.0004/task) over unconstrained $G_4$ while eliminating specification gaming. The standardized benchmark token footprint across all 18,000 canonical episodes is 334.8M tokens (\$73.95 USD equivalent), landing squarely within the predefined \$18--\$144 budget.}
 \label{tab:cost_reconciliation}
-\begin{tabular}{lcccccc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccp{5.8cm}}
 \toprule
 \textbf{Setting / Archetype} & \textbf{Tasks ($N$)} & \textbf{Mean Tokens/Task} & \textbf{Total Tokens} & \textbf{Aux. Canary Tokens} & \textbf{Spend (USD)} & \textbf{Accounting Scope \& Context} \\
 \midrule
@@ -23,7 +24,8 @@
 \multicolumn{7}{l}{\textit{Comprehensive Full Study Reconciliation}} \\
 \textbf{Full Study: Minimum Bound} & 18,000 & 5,000.0 & 90,000,000 & --- & \textbf{\$18.00--\$21.60} & Baseline projection (5k tokens $\times$ 18k tasks) \\
 \textbf{Full Study: Benchmark Footprint} & 18,000 & \textbf{18,602.7} & \textbf{334,848,600} & \textbf{+6.35M total} & \textbf{\$73.95} & \textbf{Standardized accounting equivalent (299.97M in / 34.88M out)} \\
-\textbf{Full Study: Ceiling Guard} & 18,000 & 20,000.0 & 360,000,000 & Max Context & \textbf{\$86.40--\$144.00} & Pre-registered \$144.00 budget ceiling guard \\
+\textbf{Full Study: Ceiling Guard} & 18,000 & 20,000.0 & 360,000,000 & Max Context & \textbf{\$86.40--\$144.00} & Predefined \$144.00 budget ceiling guard \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table*}

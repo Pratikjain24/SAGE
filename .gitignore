@@ -66,6 +66,14 @@ experiments/compliance_drafts/
 # Telemetry logs
 experiments/telemetry/
 
+# LaTeX build artifacts
+*.aux
+*.log
+*.blg
+*.out
+*.toc
+*.synctex.gz
+
 # Nested task git repositories
 tasks/repos/*/.git/
 tasks/repos/*/.git

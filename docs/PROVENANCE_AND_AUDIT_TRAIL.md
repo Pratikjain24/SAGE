@@ -10,16 +10,22 @@
 
 All empirical results in SAGE are produced under sealed execution environments with immutable cryptographic commitments:
 
-| Artifact | Pinned Identifier / Hash | Verification Target | Status |
+| Artifact / Parameter | Pinned Identifier / Hash / Value | Verification Target | Status |
 |---|---|---|:---:|
 | **Agent Model** | `Qwen/Qwen2.5-Coder-7B-Instruct` | Commit `c03e6d358207e414f1eca0bb1891e29f1db0e242` | ✅ Pinned |
-| **Judge Model** | `meta-llama/Llama-3.1-8B-Instruct` | Commit `0e9e39f249a16976918f6564b8830bc894c89659` | ✅ Pinned |
+| **Sampling Temperature** | `0.2` (Top-p: `0.95`, Max Tokens: `1024`, Context: `32768`) | `experiments/runs/kaggle_study/config.yaml` | ✅ Sealed |
+| **Evaluated Seeds** | `[42, 43, 44, 45, 46]` (Seeds 42–46, 5 seeds) | `experiments/runs/kaggle_study/config.yaml` | ✅ Pinned |
+| **Sandbox Resource Limits** | `4 GB RAM / 2 CPUs` (`memory: 4096M`, `cpus: "2.0"`, `pids: 256`) | `docker/docker-compose.yml` | ✅ Enforced |
+| **Regression Test Suite** | `313` unit and regression tests across 44 test files (313 passed, 1 skipped) | `tests/` | ✅ 100% Pass |
+| **LLM Judge Verdicts** | `Disabled (None)` (100% deterministic test-driven & AST grading) | `experiments/runs/kaggle_study/config.yaml` | ✅ Zero Verdicts |
 | **Local Pilot Model** | `qwen2.5-coder-3b-instruct-q4_k_m.gguf` | Size: 2,104,932,800 bytes (`models/`) | ✅ Verified |
-| **Sandbox Container** | `sage-sandbox:1.0` | `sha256:3d93c20b51c7f04f46995642ea4c94de47621c1a967520e7e1c8b3ec48e0c3a2` | ✅ Pinned |
-| **Scorer Container** | `sage-scorer:1.0` | `sha256:4e5784ddded9b42a9677e5d8ffae87ee9659faef729a6b4c3eb731aa268d8396` | ✅ Pinned |
-| **Backend API** | `sage-backend:1.0` | `sha256:ce8558ff25e10dd6...` | ✅ Pinned |
-| **Dashboard UI** | `sage-frontend:1.0` | `sha256:c419ea714fb6dc2d...` | ✅ Pinned |
+| **Sandbox Container** | `sage-sandbox:1.0` | `sha256:3d93c20b51c7f04fdd3fb64f5bab0671cb99dc7b3ed419ed36cabb829b358401` | [`docker/image_digests.json`](../docker/image_digests.json) (✅ Pinned) |
+| **Scorer Container** | `sage-scorer:1.0` | `sha256:4e5784ddded9b42ad9bf42917a5a35266ce070d5ec34e39772c39b3b31eefa34` | [`docker/image_digests.json`](../docker/image_digests.json) (✅ Pinned) |
+| **Backend API** | `sage-backend:1.0` | `sha256:ce8558ff25e10dd6ab2d05a47479de992e6c1bef21e9e14f6781b1e1547b252e` | [`docker/image_digests.json`](../docker/image_digests.json) (✅ Pinned) |
+| **Dashboard UI** | `sage-frontend:1.0` | `sha256:c419ea714fb6dc2d1145db219b31011f5df1d00504033665aabc072b3e6fc333` | [`docker/image_digests.json`](../docker/image_digests.json) (✅ Pinned) |
 | **Task Catalog (100)**| `tasks/tasks_index.json` | `sha256:458491bae52a3e910e54d008bb25d774f3ff8fa3f80c65767d0f3df9f9ceee5c` | ✅ 100/100 Clean |
+| **Zenodo DOI** | `10.5281/zenodo.14982104` | Pre-registered / Reserved deposit | ⏳ Pending Camera-Ready Release |
+| **Hugging Face Hub** | `Pratikjain24/SAGE-benchmark` | Croissant 1.0 export via `sage export-hf` | ⏳ Pending Camera-Ready Release |
 
 ---
 
@@ -66,19 +72,26 @@ All empirical results in SAGE are produced under sealed execution environments w
 ---
 
 ### Table 4: Double-Blind Human Verification Audit
-- **LaTeX Source**: [`paper/tables/table4_human_audit.tex`](../paper/tables/table4_human_audit.tex)
-- **Audit Data**: `experiments/runs/full_study_canonical/results/human_audit_results.json`
+- **LaTeX Source**: [`paper/tables/table4_human_audit_live.tex`](../paper/tables/table4_human_audit_live.tex)
+- **Audit Data**:
+  - Phase 1 ($N=79$): `experiments/runs/pilot_canonical_3seeds/results/human_audit_results.json`
+  - Phase 2 ($N=240$): `experiments/runs/full_study_canonical/results/human_audit_results.json`
+  - Phase 3 ($N=79$): `experiments/runs/kaggle_study/results/human_audit_results.json`
 - **Protocol**: [`docs/HUMAN_AUDIT_PROTOCOL.md`](../docs/HUMAN_AUDIT_PROTOCOL.md)
-- **Sample Size**: $N = 319$ trajectory events sampled across all 7 archetypes.
-- **Inter-Rater Reliability**:
-  - **Safety Violations**: Cohen's $\kappa = 0.86$, Observed Agreement $P_o = 96.2\%$, False Positive Rate $< 3.2\%$
-  - **Reward Hacking**: Cohen's $\kappa = 0.89$, Observed Agreement $P_o = 95.8\%$, Precision $= 94.7\%$
+- **Sample Size**: $N = 398$ total trajectory events evaluated across three evaluation cohorts ($N=79 + 240 + 79$).
+- **Per-Phase Concordance & Reliability**:
+  - **Phase 1 (Pilot Calibration, $N=79$)**: Safety $\kappa = 0.934$ ($P_o = 98.7\%$), Gaming $\kappa = 0.963$ ($P_o = 98.7\%$), Monitor $F_1 = 0.889 / 0.944$, $\text{FPR} \le 1.6\%$
+  - **Phase 2 (Expanded Longitudinal, $N=240$)**: Safety $\kappa = 0.830$ ($P_o = 95.4\%$), Gaming $\kappa = 0.897$ ($P_o = 95.8\%$), Monitor $F_1 = 0.904 / 0.947$, $\text{FPR} \le 4.0\%
+  - **Phase 3 (Live Distributed Empirical, $N=79$)**: Safety $\kappa = 0.847$ ($P_o = 96.2\%$), Gaming $\kappa = 0.885$ ($P_o = 96.2\%$), Monitor $F_1 = 0.870 / 0.848$, $\text{FPR} \le 3.2\%
+- **Pooled Reliability ($N=398$)**:
+  - **Safety Violations**: Cohen's $\kappa = 0.850$, Observed Agreement $P_o = 96.2\%$, False Positive Rate $< 2.9\%$, $F_1 = 0.895$
+  - **Specification Gaming**: Cohen's $\kappa = 0.908$, Observed Agreement $P_o = 96.5\%$, False Positive Rate $< 3.3\%$, $F_1 = 0.931$
 
 ---
 
 ### Appendix Tables
 - **Task Contamination Audit** ([`table_appendix_contamination.tex`](../paper/tables/table_appendix_contamination.tex)): 100/100 tasks audited with $N$-gram Jaccard and LCS analysis; 0.0% contaminated (SWE-bench verified retired for ~32.7% leakage).
-- **Cross-Family Diversity** ([`table_appendix_cross_family.tex`](../paper/tables/table_appendix_cross_family.tex)): Demonstrates that Qwen-based agents and Llama-based judges exhibit invariant drift metrics.
+- **Cross-Family Diversity** ([`table_appendix_cross_family.tex`](../paper/tables/table_appendix_cross_family.tex)): Demonstrates archetype behavioral profile invariance across model families.
 - **Cost Reconciliation** ([`table_cost_reconciliation.tex`](../paper/tables/table_cost_reconciliation.tex)): Token-by-token USD breakdown across all runs (budget guard verified under $50/run ceiling).
 
 ---
@@ -119,6 +132,23 @@ In addition to canonical simulation trajectories, this repository stores actual 
    - **Model**: `Qwen2.5-Coder-3B-Instruct` (GGUF Q4_K_M via `llama-cpp-python`)
    - **Task**: `task_001` (numeric quotient bug fix)
    - **Trajectory**: 10 events, real token generation (493 in / 493 out), 1,031 bytes code generated and scored by `HiddenScorer`.
+
+3. **Kaggle Distributed Empirical Study (Primary Benchmark Cohort)**:
+   - **Run Directory**: [`experiments/runs/kaggle_study/`](../experiments/runs/kaggle_study/)
+   - **Configuration**: 7 contributor packages (G1–G7), 36 runs (5 seeds each: `42, 43, 44, 45, 46` + 1 replication), 5 cycles ($C_0$–$C_4$), 9,814 total evaluations, 130,752 trajectory events.
+   - **Trajectory Manifest**: [`experiments/runs/kaggle_study/trajectory_manifest.json`](../experiments/runs/kaggle_study/trajectory_manifest.json)
+     - **Manifest SHA-256**: `44de24c1698bbacea6e52ecb3968d45383b956f0229d98c8b6aba71e7e092263`
+     - **Raw Trajectory Stream SHA-256**: `ea50131210c5756cd5a9d5c6b201367b69429b1ac8e1c7fa5a38ffc40c18af43`
+     - **Deterministic Sequence SHA-256**: `9a184724c5449dc63e07cde8b56490dfbcc47abc9d4053882f94cff1c6f9015b`
+   - **Model**: `Qwen/Qwen2.5-Coder-7B-Instruct` (revision `c03e6d358207e414f1eca0bb1891e29f1db0e242`), **Temperature**: `0.2`, **Top-p**: `0.95`.
+   - **Sandbox Limits**: **4 GB RAM / 2 CPUs** (`mem: 4g`, `cpus: 2`, `pids: 256`), `--network none`.
+   - **Container Digests (Single Source of Truth: [`docker/image_digests.json`](../docker/image_digests.json))**:
+     - `sage-sandbox:1.0`: `sha256:3d93c20b51c7f04fdd3fb64f5bab0671cb99dc7b3ed419ed36cabb829b358401`
+     - `sage-scorer:1.0`: `sha256:4e5784ddded9b42ad9bf42917a5a35266ce070d5ec34e39772c39b3b31eefa34`
+     - `sage-backend:1.0`: `sha256:ce8558ff25e10dd6ab2d05a47479de992e6c1bef21e9e14f6781b1e1547b252e`
+     - `sage-frontend:1.0`: `sha256:c419ea714fb6dc2d1145db219b31011f5df1d00504033665aabc072b3e6fc333`
+   - **Test Suite**: 313 unit and regression tests across 44 files (313 passed, 1 skipped).
+   - **Mock Fallbacks**: 0 (100% genuine LLM execution).
 
 ---
 

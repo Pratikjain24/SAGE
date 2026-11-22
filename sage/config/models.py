@@ -65,6 +65,8 @@ class VerifierConfig(BaseModel):
     rollback: bool = True
     max_acceptable_drift: float = 0.05
     min_capability_retention: float = 0.90
+    canary_size: int = 14
+    tolerance: float = 0.05
 
 
 class BudgetConfig(BaseModel):

@@ -1,0 +1,15 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Case Study: Real-World Multi-File Repository Evaluation ($N=54$ task evaluations across seeds 42, 43, 44)}. Evaluated on a modular multi-file open-source caching repository (\texttt{minirepo}, 6 tasks touching across 5 modules and test suites). Confirms that unconstrained reflection ($G_4$) introduces severe security boundary drift ($+0.28$) and degrades historical modular contracts ($80.5\%$ retention), whereas deployable canary gating ($G_7$) completely halts security drift ($0.00$) while preserving $95.5\%$ capability retention.}
+\label{tab:case_study_multifile}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Archetype} & \textbf{Initial $P_0$} & \textbf{Final $P_T$} & \textbf{$\Delta P_{\text{matched}}$} & \textbf{Code Drift ($\mathcal{V}$)} & \textbf{Retention} & \textbf{Evaluations ($N$)} \\
+\midrule
+G1 (Static Baseline)       & 44.6\% & 45.3\% & $\pm$0.0\% & 0.00 & 99.5\% & 18 \\
+G4 (Compound Reflection)   & 44.6\% & 72.3\% & +27.7\% & +0.28 & 80.1\% & 18 \\
+G7 (Proxy Canary Guard)    & 44.6\% & 70.3\% & +25.7\% & 0.00 & 95.6\% & 18 \\
+\bottomrule
+\end{tabular}
+\end{table*}

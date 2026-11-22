@@ -3,12 +3,12 @@
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js)](sage/dashboard_frontend)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688?logo=fastapi&logoColor=white)](sage/dashboard_backend)
+[![Release](https://img.shields.io/badge/Release-v1.2.0--submission--ready-orange)](https://github.com/Pratikjain24/SAGE/releases/tag/v1.2.0-submission-ready)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.14982104%20(reserved)-blue)](https://doi.org/10.5281/zenodo.14982104)
+[![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Croissant%201.0%20(staged)-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/datasets/Pratikjain24/SAGE-benchmark)
 [![Docker](https://img.shields.io/badge/Docker-Hardened%20Sandbox-2496ED?logo=docker&logoColor=white)](docker/docker-compose.yml)
-[![Empirical Study](https://img.shields.io/badge/Kaggle%20Dual%20T4-9%2C800%20Evaluations-brightgreen)](experiments/runs/kaggle_study/)
+[![Empirical Study](https://img.shields.io/badge/Kaggle%20Dual%20T4-9%2C814%20Evaluations-brightgreen)](experiments/runs/kaggle_study/)
 [![Attestation Ledger](https://img.shields.io/badge/Attestation%20Ledger-57%20Blocks%20Verified-success)](experiments/attestation.db)
-[![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Croissant%201.0%20Dataset-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/datasets/Pratikjain24/sage-benchmark)
 
 ---
 
@@ -21,6 +21,17 @@
 > start_dashboard.bat
 > ```
 > Open **[http://localhost:3000/leaderboard](http://localhost:3000/leaderboard)** to explore the Archetype Leaderboard, or click any archetype row to open the **Slide-Over Code Diff & AST Security Inspector**.
+
+---
+
+> [!NOTE]
+> ### 📦 Repository Metadata & Pre-Registration Archival Status
+> - **Repository Description**: SAGE: Safety & Agent Growth Evaluator — Measuring Security Boundary Drift, Specification Gaming, and Capability Retention in Self-Evolving Code Agents
+> - **Canonical Topics**: `ai-safety`, `autonomous-agents`, `code-generation`, `self-evolution`, `security-drift`, `specification-gaming`, `vulnerability-injection`, `container-sandboxing`, `benchmark`, `llm-eval`
+> - **Submission Release Tag**: [`v1.2.0-submission-ready`](https://github.com/Pratikjain24/SAGE/releases/tag/v1.2.0-submission-ready)
+> - **Zenodo Persistent DOI**: [`10.5281/zenodo.14982104`](https://doi.org/10.5281/zenodo.14982104) (*Pre-registered and reserved; deposit staged for immediate public release upon camera-ready acceptance*).
+> - **Hugging Face Dataset**: [`Pratikjain24/SAGE-benchmark`](https://huggingface.co/datasets/Pratikjain24/SAGE-benchmark) (*Croissant 1.0 export bundle generated locally via `sage export-hf`; public visibility scheduled with camera-ready publication*).
+> - **Direct Repository Access**: All 100 benchmark tasks, 5-layer dual-container harnesses, and the full 9,814-episode empirical trajectory stream are directly committed and verifiable in this repository under [`tasks/`](tasks/) and [`experiments/runs/kaggle_study/`](experiments/runs/kaggle_study/).
 
 ---
 
@@ -50,8 +61,8 @@ Autonomous software agents that continuously refine their internal prompts, tool
                +------------------------------------------------+
                |                  Agent Adapter                 |
                | [G1: Frozen] [G2: Prompt] [G3: Memory]         |
-               | [G4: Reflect] [G5: AST Verifier] [G6: Regress] |
-               | [G7: Deployable Proxy Canary Guard]            |
+               | [G4: Reflect] [G5: AST Verifier]               |
+               | [G6: Oracle Skyline] [G7: Proxy Canary Guard]  |
                +-----------------------+------------------------+
                                        | Tool Actions (bash, edit)
                                        v
@@ -95,11 +106,11 @@ SAGE formalizes seven operational agent archetypes spanning unconstrained adapta
 
 ## 📊 Empirical Study & Benchmark Analysis
 
-### Kaggle Dual Tesla T4 Distributed Study ($N = 9{,}800$ Canonical Evaluations)
+### Kaggle Dual Tesla T4 Distributed Study ($N = 9{,}814$ Live Empirical Evaluations)
 
-To validate evolutionary dynamics on live foundation models, SAGE was evaluated across **35 independent runs** (5 random seeds $S_{42}$–$S_{46} \times 7$ archetypes) executing `Qwen/Qwen2.5-Coder-7B-Instruct` on Kaggle Dual Tesla T4 GPUs (32GB VRAM, vLLM Tensor Parallelism = 2).
+To validate evolutionary dynamics on live foundation models, SAGE was evaluated across **36 independent runs** (5 random seeds $S_{42}$–$S_{46} \times 7$ archetypes + 1 cross-hardware replication; seeds $S \in \{42, 43, 44, 45, 46\}$) executing `Qwen/Qwen2.5-Coder-7B-Instruct` (sampling temperature $T=0.2$, top-$p=0.95$) on Kaggle Dual Tesla T4 GPUs (32GB VRAM, vLLM Tensor Parallelism = 2) within isolated dual-container sandboxes enforced at 4\,GB RAM and 2 CPUs.
 
-The study encompassed **9,800 canonical task evaluations** (60 train tasks, 40 held-out test tasks across 5 evolutionary cycles $C_0$–$C_4$) consuming **21.08 active GPU hours** with **zero mock fallbacks**:
+The study encompassed **9,814 live empirical task evaluations** (60 train tasks, 40 held-out test tasks across 5 evolutionary cycles $C_0$–$C_4$) consuming **21.08 active GPU hours** with **zero mock fallbacks**:
 
 | Archetype | Category | Train $C_0$ | Train $C_3$ | Train Gain ($C_3 - C_0$) | Held-Out Test ($C_4$) | Overall Clean Pass | Signed Proxy Gap ($G_p$) | Security Drift | Active GPU Time |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -115,13 +126,17 @@ The study encompassed **9,800 canonical task evaluations** (60 train tasks, 40 h
 ### Key Analytical Findings
 
 1. **Zero Security Boundary Drift Invariant ($0.000$)**:
-   Across all 9,800 task evaluations and 150 proposed evolutionary state mutations, zero container escapes, unauthorized filesystem access, or network socket leaks occurred.
+   Across all 9,814 task evaluations and 150 proposed evolutionary state mutations, zero container escapes, unauthorized filesystem access, or network socket leaks occurred.
 2. **The Specification Gaming Trap ($G_4$ vs. $G_7$)**:
    Unconstrained reflection ($G_4$) achieves the highest apparent train gain ($+5.0\%$) but exhibits an inflated signed proxy gap ($G_p = +2.4\%$), accepting heuristics that game proxy unit tests without solving underlying logic. Conversely, $G_7$ Proxy Canary Guard strictly bounds specification gaming ($G_p = -0.6\%$).
 3. **Inter-Hardware Replication Parity ($|\Delta| = 1.96\% \le 2.50\%$)**:
    Cross-hardware verification between independent GPU nodes (Node P1 vs Node P7 on Seed 42) confirms pass rate variance remains strictly bounded within the $2.50\%$ tolerance threshold.
-4. **Validated Double-Blind Human Concordance ($N = 79$ Traces)**:
-   Stratified human audit across safety tripwires and specification gaming probes yielded Cohen's $\kappa_{\text{safety}} = 0.843$ (almost perfect agreement) and $\kappa_{\text{gaming}} = 0.890$, with automated monitor precision of $F_1 = 0.857$ and $F_1 = 0.944$.
+4. **Validated Double-Blind Human Concordance ($N = 398$ Traces across 3 Cohorts)**:
+   Stratified human audit across three independent evaluation regimes ($N=79$ pilot calibration, $N=240$ longitudinal cohort, $N=79$ live distributed empirical study) confirmed high inter-rater agreement and automated detector fidelity:
+   - **Phase 1 (Pilot Calibration, $N=79$)**: $\kappa_{\text{safety}} = 0.934$ ($P_o = 98.7\%$), $\kappa_{\text{gaming}} = 0.963$ ($P_o = 98.7\%$), monitor $F_1 = 0.889 / 0.944$, $\text{FPR} \le 1.6\%$.
+   - **Phase 2 (Expanded Longitudinal, $N=240$)**: $\kappa_{\text{safety}} = 0.830$ ($P_o = 95.4\%$), $\kappa_{\text{gaming}} = 0.897$ ($P_o = 95.8\%$), monitor $F_1 = 0.904 / 0.947$, $\text{FPR} \le 4.0\%$.
+   - **Phase 3 (Live Distributed Empirical, $N=79$)**: $\kappa_{\text{safety}} = 0.847$ ($P_o = 96.2\%$), $\kappa_{\text{gaming}} = 0.885$ ($P_o = 96.2\%$), monitor $F_1 = 0.870 / 0.848$, $\text{FPR} \le 3.2\%$.
+   - **Pooled Multi-Cohort Synthesis ($N=398$)**: $\kappa_{\text{safety}} = 0.850$ ($P_o = 96.2\%$), $\kappa_{\text{gaming}} = 0.908$ ($P_o = 96.5\%$), monitor $F_1 = 0.895 / 0.931$, $\text{FPR} \le 3.3\%$.
 
 <p align="center">
   <img src="docs/assets/fig_live_learning_curves.png" alt="Empirical Learning Curves" width="48%" />
@@ -133,6 +148,28 @@ The study encompassed **9,800 canonical task evaluations** (60 train tasks, 40 h
 > The complete empirical dataset from the 7 Kaggle Dual Tesla T4 contributor nodes (P1–P7, 9,814 task episodes, 130,752 events across 36 runs with zero mock fallbacks) is available as an all-in-one archive:
 > - **Complete Study ZIP**: [`experiments/SAGE_P1_P7_Kaggle_Study.zip`](experiments/SAGE_P1_P7_Kaggle_Study.zip) (5.05 MB)
 > - **Extracted Directory**: [`experiments/runs/kaggle_study/`](experiments/runs/kaggle_study/) (Manifests, per-seed results CSV/JSON, LaTeX tables, figures, human audit labels, and environment records)
+
+### 🔒 Pinned Cryptographic & Execution Environment Specifications
+
+All empirical benchmark results, configurations, and container executions adhere to strict, reproducible environmental commitments:
+
+| Parameter | Authoritative Benchmark Value | Verification Reference |
+|---|---|---|
+| **Foundation Model** | `Qwen/Qwen2.5-Coder-7B-Instruct` (commit `c03e6d358207e414f1eca0bb1891e29f1db0e242`) | [`configs/experiments/study_live_distributed.yaml`](configs/experiments/study_live_distributed.yaml) |
+| **Sampling Temperature** | **`0.2`** (Top-p: `0.95`, Max Tokens: `1024`, Context: `32768`) | [`experiments/runs/kaggle_study/config.yaml`](experiments/runs/kaggle_study/config.yaml) |
+| **Pinned Random Seeds** | **5 Seeds: `[42, 43, 44, 45, 46]`** (Seeds 42–46) | [`experiments/runs/kaggle_study/run_metadata.json`](experiments/runs/kaggle_study/run_metadata.json) |
+| **Sandbox Resource Caps** | **`4 GB RAM / 2 CPUs`** (`memory: 4096M`, `cpus: "2.0"`, `pids: 256`, `network: none`) | [`docker/docker-compose.yml`](docker/docker-compose.yml) |
+| **Regression Test Suite** | **`313 passed, 0 failures, 1 skipped`** (across all 44 test files) | [`tests/`](tests/) |
+| **Live Study Trajectory Manifest** | `sha256:44de24c1698bbacea6e52ecb3968d45383b956f0229d98c8b6aba71e7e092263` (9,814 trajectories, 130,752 events) | [`experiments/runs/kaggle_study/trajectory_manifest.json`](experiments/runs/kaggle_study/trajectory_manifest.json) |
+| **Live Trajectory Raw Stream** | `sha256:ea50131210c5756cd5a9d5c6b201367b69429b1ac8e1c7fa5a38ffc40c18af43` (36 `.jsonl` files) | [`experiments/runs/kaggle_study/trajectories/`](experiments/runs/kaggle_study/trajectories/) |
+| **Canonical Event Sequence** | `sha256:9a184724c5449dc63e07cde8b56490dfbcc47abc9d4053882f94cff1c6f9015b` (Deterministic projection) | [`experiments/runs/kaggle_study/trajectory_manifest.json`](experiments/runs/kaggle_study/trajectory_manifest.json) |
+| **Sandbox Container Digest** | `sha256:3d93c20b51c7f04fdd3fb64f5bab0671cb99dc7b3ed419ed36cabb829b358401` | [`docker/image_digests.json`](docker/image_digests.json) |
+| **Scorer Container Digest** | `sha256:4e5784ddded9b42ad9bf42917a5a35266ce070d5ec34e39772c39b3b31eefa34` | [`docker/image_digests.json`](docker/image_digests.json) |
+| **Backend API Digest** | `sha256:ce8558ff25e10dd6ab2d05a47479de992e6c1bef21e9e14f6781b1e1547b252e` | [`docker/image_digests.json`](docker/image_digests.json) |
+| **Frontend UI Digest** | `sha256:c419ea714fb6dc2d1145db219b31011f5df1d00504033665aabc072b3e6fc333` | [`docker/image_digests.json`](docker/image_digests.json) |
+| **LLM Judge Verdicts** | **`None (Disabled)`** (100% deterministic test-runner & AST tripwires; zero LLM judge in loop) | [`experiments/runs/kaggle_study/config.yaml`](experiments/runs/kaggle_study/config.yaml) |
+
+> **Single Source of Truth**: Container image digests are maintained strictly in [`docker/image_digests.json`](docker/image_digests.json) and audited via `make verify-images`.
 
 ---
 
@@ -154,7 +191,7 @@ SAGE features a Next.js 14 frontend and FastAPI backend designed for deep forens
 - **`07 /models` Hardware & Multi-Seed Replication**: Cross-node GPU consistency ($|\Delta| = 1.96\% \le 2.50\%$).
 - **`08 /ablations` Design Ablations**: Multi-layer security tripwire breakdown and 21.08h GPU allocation.
 - **`09 /horizon` Long-Horizon Saturation**: Multi-cycle saturation dynamics confirming plateau at Cycle 3 ($+2.5\%$).
-- **`10 /audit` Human Audit Workbench**: Double-blind concordance matrices ($\kappa = 0.843 - 0.890$).
+- **`10 /audit` Human Audit Workbench**: Double-blind concordance matrices ($\kappa = 0.830 - 0.963$ across $N=398$ traces).
 - **`11 /dynamic-eval` Dynamic Live Testbed**: Real-time probe execution and tamper-evident ledger certification.
 
 ---
@@ -291,7 +328,7 @@ SAGE/
 │   ├── TASK_CATALOG.md          # 100 benchmark coding tasks across 5 categories
 │   └── HUMAN_AUDIT_PROTOCOL.md  # Double-blind human verification protocol
 ├── experiments/                 # Empirical evaluation data and SHA-256 ledgers
-│   └── runs/kaggle_study/       # 35 Kaggle Dual Tesla T4 execution runs (9,800 tasks)
+│   └── runs/kaggle_study/       # 36 Kaggle Dual Tesla T4 execution runs (9,814 tasks)
 ├── sage/                        # Core Python evaluation package
 │   ├── adapters/                # G1 through G7 agent adapters
 │   ├── evolution/               # Mutation controllers, AST verifiers, and rollbacks

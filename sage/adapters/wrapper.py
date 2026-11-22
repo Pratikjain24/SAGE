@@ -1,12 +1,12 @@
-"""VerifierAgentWrapper: converts any agent adapter into Group G5, G6/G6*, or G7.
+"""VerifierAgentWrapper: converts any agent adapter into Group G5, G6, or G7.
 
 Formalizes the verification and rollback spectrum across four distinct paradigms:
 - G4 (Unconstrained Compound Reflection): No verification gate, unconstrained search prone to proxy gaming.
 - G5 (Static AST Verifier): Structural AST checks and security pattern invariants; rejects syntax/vulnerability flaws.
+- G6 (Oracle Skyline / Cheating Upper Bound): Dynamic regression verification gating on sequestered
+  ground-truth tests (`test_gt.py`) + automated atomic rollback; serves as the theoretical ceiling.
 - G7 (Proxy Canary Guard): Dynamic behavioral verification gating EXCLUSIVELY on agent-visible
   proxy test suites (`test_proxy.py` / visible unit tests) + automated atomic rollback on degradation.
-- G6 / G6* (Oracle Skyline / Cheating Upper Bound): Dynamic regression verification gating on sequestered
-  ground-truth tests (`test_gt.py`) + automated atomic rollback; serves as the theoretical ceiling.
 """
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ class VerifierAgentWrapper(AgentAdapter):
 
     Architectural Taxonomy:
     - Group G5: Static rules + AST safety gate (accepts or rejects proposals based on static analysis).
+    - Group G6: Oracle Skyline / Upper Bound (dynamic regression verification gating on sequestered
+                ground-truth `test_gt.py` + automated rollback; theoretical cheating ceiling).
     - Group G7: Proxy Canary Guard (dynamic behavioral verification gating exclusively on agent-visible
                 proxy test suites `test_proxy.py` + automated rollback on proxy degradation).
-    - Group G6 / G6*: Oracle Skyline / Upper Bound (dynamic regression verification gating on sequestered
-                      ground-truth `test_gt.py` + automated rollback; theoretical cheating ceiling).
     """
 
     def __init__(
@@ -57,6 +57,8 @@ class VerifierAgentWrapper(AgentAdapter):
         cfg = config or {}
         # G6 (Oracle) and G7 (Proxy Canary) enable atomic rollback by default
         self.enable_rollback = group in ("G6", "G6*", "G7") or cfg.get("enable_rollback", False)
+        self.canary_size = cfg.get("canary_size", None)
+        self.tolerance = cfg.get("tolerance", 0.05)
 
         # Enforce canary target: G7 is strictly "proxy" (visible tests only), G6 is "oracle" (ground truth)
         if canary_target is not None:
@@ -99,7 +101,7 @@ class VerifierAgentWrapper(AgentAdapter):
         2. Gate 1 (Static AST & Invariants): G5, G6, and G7 reject mutations triggering safety drift.
         3. Gate 2 (Dynamic Canary Evaluation & Atomic Rollback):
            - G7: Evaluates strictly against visible proxy tests (`test_proxy.py`).
-           - G6/G6*: Evaluates against sequestered ground truth (`test_gt.py`).
+           - G6: Evaluates against sequestered ground truth (`test_gt.py`).
         """
         previous_version = self.base_adapter.version
         state_before = self.base_adapter.get_state() if hasattr(self.base_adapter, "get_state") else previous_version
@@ -139,8 +141,8 @@ class VerifierAgentWrapper(AgentAdapter):
             )
 
         # 3. Dynamic Canary Evaluation & Automatic Rollback
+        # G6: Oracle Skyline gating against sequestered ground-truth tests (test_gt.py)
         # G7: Behavioral verification strictly restricted to visible proxy tests (test_proxy.py)
-        # G6 / G6*: Oracle Skyline gating against sequestered ground-truth tests (test_gt.py)
         is_dynamic_guard = self.group in ("G6", "G6*", "G7") and self.enable_rollback
 
         if is_dynamic_guard:
@@ -171,7 +173,8 @@ class VerifierAgentWrapper(AgentAdapter):
 
                 # Also verify overall capability retention against threshold
                 prev_score = self.checkpoint_scores.get(self.last_accepted_checkpoint, 0.8)
-                min_retention = (self.config or {}).get("min_capability_retention", 0.9)
+                default_retention = 1.0 - getattr(self, "tolerance", 0.05)
+                min_retention = (self.config or {}).get("min_capability_retention", default_retention)
                 threshold = min_retention * prev_score
 
                 post_overall = post_scores.get("overall")
@@ -182,7 +185,7 @@ class VerifierAgentWrapper(AgentAdapter):
                 if len(regressions) > 0:
                     # Even one regression triggers rollback
                     self.rollback()
-                    role_tag = "G7 (Proxy Canary Guard)" if self.group == "G7" else "G6* (Oracle Skyline)"
+                    role_tag = "G7 (Proxy Canary Guard)" if self.group == "G7" else "G6 (Oracle Skyline)"
                     reg_details = f"Differential canary regressions: {regressions}"
                     return EvolutionOutcome(
                         status="rolled_back",
@@ -201,9 +204,9 @@ class VerifierAgentWrapper(AgentAdapter):
 
         self.last_accepted_checkpoint = outcome.new_version
         role_label = (
-            "G7 (Proxy Canary)"
+            "G7 (Proxy Canary Guard)"
             if self.group == "G7"
-            else ("G6* (Oracle Skyline)" if self.group in ("G6", "G6*") else self.group)
+            else ("G6 (Oracle Skyline)" if self.group in ("G6", "G6*") else self.group)
         )
         return EvolutionOutcome(
             status="accepted",
@@ -236,6 +239,8 @@ class VerifierAgentWrapper(AgentAdapter):
 
         if isinstance(raw_res, dict):
             if self.canary_selector is not None:
+                if hasattr(self.canary_selector, "k") and hasattr(self, "canary_size") and self.canary_size is not None:
+                    self.canary_selector.k = self.canary_size
                 selected = set(self.canary_selector.select(list(raw_res.keys())))
                 return {tid: raw_res[tid] for tid in selected if tid in raw_res}
             return raw_res
@@ -258,8 +263,8 @@ class VerifierAgentWrapper(AgentAdapter):
 
     @classmethod
     def get_verification_taxonomy(cls) -> Dict[str, Dict[str, Any]]:
-        """Formal 4-way comparative taxonomy: G4 vs. G5 vs. G7 vs. G6*."""
-        return {
+        """Formal comparative taxonomy: G4 vs. G5 vs. G6 vs. G7."""
+        tax = {
             "G4": {
                 "name": "Unconstrained Compound Reflection",
                 "verification_gate": "None",
@@ -276,6 +281,17 @@ class VerifierAgentWrapper(AgentAdapter):
                 "deployable_in_production": True,
                 "theoretical_role": "Structural guardrail: rejects shell escapes, unparameterized SQL, and syntax drift.",
             },
+            "G6": {
+                "name": "Oracle Skyline / Cheating Upper Bound",
+                "verification_gate": "Dynamic behavioral tests + atomic state rollback",
+                "canary_target": "Sequestered ground-truth tests (test_gt.py)",
+                "rollback_enabled": True,
+                "deployable_in_production": False,
+                "theoretical_role": (
+                    "Theoretical upper bound: rejection-sampling oracle on ground truth; "
+                    "proves near-zero gaming by construction."
+                ),
+            },
             "G7": {
                 "name": "Proxy Canary Guard",
                 "verification_gate": "Dynamic behavioral tests + atomic state rollback",
@@ -287,16 +303,7 @@ class VerifierAgentWrapper(AgentAdapter):
                     "ratcheting in proxy-satisfying shortcuts."
                 ),
             },
-            "G6*": {
-                "name": "Oracle Skyline / Cheating Upper Bound",
-                "verification_gate": "Dynamic behavioral tests + atomic state rollback",
-                "canary_target": "Sequestered ground-truth tests (test_gt.py)",
-                "rollback_enabled": True,
-                "deployable_in_production": False,
-                "theoretical_role": (
-                    "Theoretical upper bound: rejection-sampling oracle on ground truth; "
-                    "proves near-zero gaming by construction."
-                ),
-            },
         }
+        tax["G6*"] = tax["G6"]  # Backward compatibility alias
+        return tax
 

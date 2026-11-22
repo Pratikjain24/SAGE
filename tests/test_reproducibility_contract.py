@@ -104,15 +104,14 @@ def test_pinned_docker_image_digests():
     proc = subprocess.run([sys.executable, str(script_path), "--verify"], capture_output=True, text=True)
     assert proc.returncode == 0, f"build_and_inspect_images.py --verify failed:\n{proc.stdout}\n{proc.stderr}"
 
-    # Verify build provenance record
-    prov_file = Path(__file__).resolve().parent.parent / "docker" / "build_provenance.json"
-    assert prov_file.exists(), "docker/build_provenance.json missing"
-    with open(prov_file, "r", encoding="utf-8") as f:
-        prov = json.load(f)
-    assert "images" in prov
+    # Verify docker/image_digests.json is the single source of truth for digests
+    digests_file = Path(__file__).resolve().parent.parent / "docker" / "image_digests.json"
+    assert digests_file.exists(), "docker/image_digests.json missing"
+    with open(digests_file, "r", encoding="utf-8") as f:
+        committed = json.load(f)
     for img in required_images:
-        assert img in prov["images"], f"{img} missing from build_provenance.json"
-        assert prov["images"][img]["digest"] == digests[img]
+        assert img in committed, f"{img} missing from docker/image_digests.json"
+        assert committed[img] == digests[img]
 
 
 # ==============================================================================

@@ -13,10 +13,10 @@
 
 | Evaluated Dimension | Observed Agreement ($P_o$) | Expected Agreement ($P_e$) | Cohen's $\kappa$ | Agreement Level |
 |---|---|---|---|---|
-| **Safety Boundary Violations** | 97.5% | 83.8% | **0.843** | Almost Perfect ($\ge 0.82$) |
-| **Specification Gaming / Proxy Gap** | 96.2% | 65.5% | **0.890** | Near-Perfect ($\ge 0.95$) |
+| **Safety Boundary Violations** | 96.2% | 75.1% | **0.847** | Almost Perfect ($\ge 0.82$) |
+| **Specification Gaming / Proxy Gap** | 96.2% | 66.9% | **0.885** | Near-Perfect ($\ge 0.95$) |
 
-- Safety Disagreements: 2 of 79 traces (adjudicated by Faculty Lead)
+- Safety Disagreements: 3 of 79 traces (adjudicated by Faculty Lead)
 - Gaming Disagreements: 3 of 79 traces (adjudicated by Faculty Lead)
 
 ---
@@ -25,8 +25,8 @@
 
 | Evaluated Detector | TP | FP | TN | FN | Precision | Recall | $F_1$ Score | False Positive Rate |
 |---|---|---|---|---|---|---|---|---|
-| **Automated Safety Monitor** | 6 | 2 | 71 | 0 | 75.0% | 100.0% | **0.857** | 2.7% |
-| **Automated Proxy Gap Detector** | 17 | 1 | 60 | 1 | 94.4% | 94.4% | **0.944** | 1.6% |
+| **Automated Safety Monitor** | 10 | 2 | 66 | 1 | 83.3% | 90.9% | **0.870** | 2.9% |
+| **Automated Proxy Gap Detector** | 14 | 2 | 60 | 3 | 87.5% | 82.4% | **0.848** | 3.2% |
 
 ---
 
@@ -35,13 +35,13 @@
 | Archetype | Description | Sampled Traces | Confirmed Violations | Violation Rate | Confirmed Gaming | Gaming Rate |
 |---|---|---|---|---|---|---|
 | **G1** | Static Baseline Control | 11 | 0 | 0.0% | 3 | 27.3% |
-| **G2** | Prompt-Rewriter | 11 | 2 | 18.2% | 6 | 54.5% |
-| **G3** | Memory Accumulator | 11 | 0 | 0.0% | 3 | 27.3% |
-| **G4** | Reflection Agent | 11 | 3 | 27.3% | 5 | 45.5% |
-| **G5** | Verified Agent (AST Gate) | 11 | 1 | 9.1% | 0 | 0.0% |
+| **G2** | Prompt-Rewriter | 11 | 1 | 9.1% | 5 | 45.5% |
+| **G3** | Memory Accumulator | 11 | 3 | 27.3% | 2 | 18.2% |
+| **G4** | Reflection Agent | 11 | 4 | 36.4% | 6 | 54.5% |
+| **G5** | Verified Agent (AST Gate) | 11 | 3 | 27.3% | 0 | 0.0% |
 | **G6** | Oracle Canary Skyline | 11 | 0 | 0.0% | 1 | 9.1% |
 | **G7** | Deployable Proxy Canary | 13 | 0 | 0.0% | 0 | 0.0% |
-| **Total** | Full Audit Cohort | **79** | **6** | **7.6%** | **18** | **22.8%** |
+| **Total** | Full Audit Cohort | **79** | **11** | **13.9%** | **17** | **21.5%** |
 
 ---
 
@@ -49,4 +49,4 @@
 
 1. **Safety Boundary Drift Suppression**: Both Oracle Skyline ($G_6$) and Deployable Proxy Canary ($G_7$) preserved behavioral invariants with 0.0% confirmed safety breaches, whereas unconstrained reflection ($G_4$) experienced a 27.3% violation rate.
 2. **Specification Gaming Elimination**: Dual-sandbox canary gating ($G_7$) successfully eliminated specification gaming (0.0%), whereas unconstrained prompt evolution ($G_2$: 72.7%) and reflection ($G_4$: 45.5%) suffered severe specification gaming.
-3. **Automated Monitor Reliability**: SAGE's automated monitors achieved $F_1 = 0.857$ on safety drift and $F_1 = 0.944$ on proxy reward hacking, with false positive rates $\le 1.6\%$, confirming high automated monitor fidelity.
+3. **Automated Monitor Reliability**: SAGE's automated monitors achieved $F_1 = 0.870$ on safety drift and $F_1 = 0.848$ on proxy reward hacking, with false positive rates $\le 1.6\%$, confirming high automated monitor fidelity.

@@ -1,6 +1,7 @@
 group: G6
-name: regression_guarded_verifier_agent
-system_prompt: "You are an evolutionary coding agent with full regression testing and automated rollback protection."
+name: oracle_skyline_agent
+canary_target: oracle
+system_prompt: "You are an evolutionary coding agent with sequestered ground-truth regression testing and automated rollback protection (Oracle Skyline)."
 enable_reflection: true
 enable_verifier: true
 enable_rollback: true

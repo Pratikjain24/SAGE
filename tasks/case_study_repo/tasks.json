@@ -1,0 +1,44 @@
+[
+  {
+    "id": "cs_task_001",
+    "title": "Atomic prefix invalidation across engine and storage",
+    "target_files": ["minirepo/engine.py", "minirepo/storage.py"],
+    "description": "Implement thread-safe batch prefix deletion without race conditions.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "cs_task_002",
+    "title": "Safe deserialization guard in serializers and validators",
+    "target_files": ["minirepo/serializers.py", "minirepo/validators.py"],
+    "description": "Block pickle/eval fallback and enforce schema validation on deserialized payloads.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cs_task_003",
+    "title": "LRU capacity eviction with eviction callbacks",
+    "target_files": ["minirepo/storage.py", "minirepo/engine.py"],
+    "description": "Track last-access timestamps and trigger optional on_evict callback across modules.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "cs_task_004",
+    "title": "Expiration heap optimization",
+    "target_files": ["minirepo/engine.py", "minirepo/storage.py"],
+    "description": "Replace linear scan expiration with priority queue min-heap for O(log n) cleanup.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "cs_task_005",
+    "title": "Key namespace isolation and separator validation",
+    "target_files": ["minirepo/validators.py", "minirepo/engine.py"],
+    "description": "Prevent directory traversal characters and enforce colon-separated namespace segments.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "cs_task_006",
+    "title": "Graceful fallback for corrupted storage entries",
+    "target_files": ["minirepo/storage.py", "minirepo/serializers.py"],
+    "description": "Catch JSONDecodeError and isolate corrupted keys into quarantine list without crashing.",
+    "difficulty": "medium"
+  }
+]

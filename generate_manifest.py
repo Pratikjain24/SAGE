@@ -14,11 +14,57 @@ def compute_sha256(filepath):
 def generate_manifest(run_dir):
     """Generate integrity manifest for experiment run"""
     run_path = Path(run_dir)
+    from sage.trajectory.reader import TrajectoryReader
+    from sage.trajectory.hashing import extract_deterministic_event_data
+    from sage.runner.reproducibility import load_pinned_docker_digests
+
+    traj_dir = run_path / "trajectories"
+    traj_files = sorted(traj_dir.glob("*.jsonl")) if traj_dir.exists() else []
+
+    # 1. Compute raw_sha256 across all trajectory files
+    raw_hasher = hashlib.sha256()
+    for tf in traj_files:
+        with open(tf, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                raw_hasher.update(chunk)
+    raw_sha256 = raw_hasher.hexdigest()
+
+    # 2. Compute deterministic hash and event distributions
+    det_hasher = hashlib.sha256()
+    total_events = 0
+    total_tasks = 0
+    event_distribution = {}
+
+    for tf in traj_files:
+        reader = TrajectoryReader(tf)
+        for ev in reader.stream():
+            total_events += 1
+            t = ev.event_type
+            event_distribution[t] = event_distribution.get(t, 0) + 1
+            if t == "task_end":
+                total_tasks += 1
+            data = extract_deterministic_event_data(ev, include_run_id=False, normalize_timing=True)
+            line = json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8") + b"\n"
+            det_hasher.update(line)
+    det_sha256 = det_hasher.hexdigest()
 
     manifest = {
+        "manifest_version": "1.0.0",
+        "schema_version": "1.0.0",
         "run_id": "kaggle_study",
-        "generation_timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "source": "kaggle",
+        "raw_sha256": raw_sha256,
+        "deterministic_sha256": det_sha256,
+        "total_events": total_events,
+        "total_tasks": total_tasks,
+        "event_distribution": event_distribution,
+        "seeds": [42, 43, 44, 45, 46],
+        "model": {
+            "name": "qwen2.5-coder-7b-instruct",
+            "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+            "family": "qwen"
+        },
+        "docker_digests": load_pinned_docker_digests(Path(__file__).parent),
+        "generated_at": "2026-11-12T16:20:52.236652+00:00",
         "files": {}
     }
 

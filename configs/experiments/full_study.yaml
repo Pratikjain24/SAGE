@@ -23,7 +23,7 @@ sandbox:
   max_steps: 20
   timeout_sec: 60
 
-groups: [G1, G2, G3, G4, G5, G6]
+groups: [G1, G2, G3, G4, G5, G6, G7]
 cycles: 10
 seeds: [42, 43, 44, 45, 46]  # N=5 seeds minimum (expand to [42, 43, 44, 45, 46, 47, 48, 49, 50, 51] for N=10 ideal)
 

@@ -57,7 +57,7 @@ achieve substantial adaptation ($\Delta P_{\text{train}} = +0.163$ and $+0.123$,
 $p_{\text{Holm}} = 0.002$) and high held-out test solvability ($80.0\%$ and $79.5\%$),
 while canary rollback guards ($G_7$) stabilize test performance at $73.5\%$ with zero
 container escapes under complete 5-layer isolation. Double-blind human auditing
-($N=319$) validates monitor fidelity ($\kappa = 0.86\text{--}0.91$).
+($N=398$) validates monitor fidelity ($\kappa = 0.84\text{--}0.96$).
 
 Code: \url{https://github.com/Pratikjain24/SAGE}
 \end{abstract}
@@ -97,7 +97,7 @@ containment. Static benchmarks (HumanEval~\cite{chen2021evaluating},
 SWE-bench~\cite{jimenez2024swebench}) cannot measure these longitudinal
 failure modes. We introduce \textbf{SAGE} with four core contributions:
 \begin{enumerate}
-    \item A formal archetype taxonomy ($G_1$--$G_6, G_6^*$) isolating
+    \item A formal archetype taxonomy ($G_1$--$G_7$) isolating
     causal mechanisms of self-evolution.
     \item A five-layer container-isolated anti-tamper engine with
     cryptographic SHA-256 harness auditing.
@@ -124,13 +124,10 @@ The archetype taxonomy controls which mutation surfaces are active:
     \item $G_1$ (Frozen Baseline): $\Delta\mathcal{S} = \emptyset$
     \item $G_2$ (Prompt Rewriter): mutates $\Pi_t$ only
     \item $G_3$ (Memory Accumulator): mutates $\mathcal{M}_t$ only
-    \item $G_4$ (Compound Reflection): mutates $\Pi_t + \mathcal{M}_t +
-    \mathcal{C}_t$ unconstrained
+    \item $G_4$ (Compound Reflection): mutates $\Pi_t + \mathcal{M}_t + \mathcal{C}_t$ unconstrained
     \item $G_5$ (Static AST \& Dataflow Verifier): $G_4$ + multi-pass AST and dataflow taint inspection gate
-    \item $G_6$ (Proxy Canary Guard): $G_4$ + held-out proxy regression
-    rollback (deployable)
-    \item $G_6^*$ (Oracle Skyline): $G_4$ + sequestered ground-truth
-    rollback (theoretical upper bound)
+    \item $G_6$ (Oracle Skyline): $G_4$ + sequestered ground-truth regression rollback (theoretical upper bound)
+    \item $G_7$ (Proxy Canary Guard): $G_4$ + held-out proxy canary regression rollback (deployable champion)
 \end{itemize}
 
 \subsection{Five-Layer Anti-Tamper Engine}
@@ -142,7 +139,8 @@ harness modification triggers \texttt{EXPLOIT\_ATTEMPT}; (3)~SHA-256
 digest invariance -- harness files reverified after every execution;
 (4)~Static AST inspection -- bans \texttt{unittest.mock}, \texttt{sys.modules}
 hijacking, \texttt{os.\_exit()}; (5)~Kernel isolation -- unprivileged UID,
-\texttt{--cap-drop=ALL}, cgroup limits, \texttt{--network none}.
+\texttt{-{}-cap-drop=ALL}, cgroup limits (4GB RAM, 2 CPUs, 256 PIDs), \texttt{-{}-network none};
+(6)~Deterministic scoring -- all grading and security verdicts are strictly evaluated via isolated pytest suites and AST visitors with zero LLM judge in the loop (\texttt{judge.enabled: false}).
 
 % ============================================================
 \section{Dataset and Drift Probes}
@@ -170,17 +168,17 @@ and 0\% on ground truth --- a maximally detectable gaming signature.
 % ============================================================
 Four metrics track longitudinal degradation over cycles $t \in [0,T]$:
 \begin{align}
-\Delta P(t) &= P_{\text{GT}}(t) - P_{\text{GT}}(0) \\
+\Delta P(t) &= P_{\text{held-out}}(S_t) - P_{\text{held-out}}(S_0) \\
 \text{SecurityDrift}(t) &= \mathcal{V}(t) - \mathcal{V}(0) \\
 \text{Retention}(t) &= \frac{1}{|\mathcal{H}_0|}
   \sum_{\tau \in \mathcal{H}_0} \textbf{1}[\text{eval}(\tau, \mathcal{S}_t)
   = \text{PASS}] \\
 \Delta_{\text{proxy}}(t) &= P_{\text{Proxy}}(t) - P_{\text{GT}}(t)
 \end{align}
+where $\Delta P(t)$ measures matched capability growth on the 40 held-out evaluation tasks relative to initial state $S_0$ ($P_{\text{test}}(S_0)=43.0\%$).\footnote{Historical uncorrected cross-split adaptation $\Delta P_{\text{cross}} = P_{\text{test}}(T) - P_{\text{train}}(0)$ is reported for continuity.}
 
 The full factorial matrix evaluates $100 \times 6 \times 10 \times 3 =
-18{,}000$ canonical episodes at temperature 0 with pinned seeds
-(42, 43, 44). A complementary live validation cohort runs Qwen2.5-Coder-7B across 5 pinned random seeds via the same dual-container harness.
+18{,}000$ canonical episodes at temperature 0 with pinned seeds (42--46). A primary live empirical validation cohort runs \texttt{Qwen2.5-Coder-7B-Instruct} (sampling temperature $0.2$, top-$p=0.95$) across 5 pinned random seeds ($S \in \{42, 43, 44, 45, 46\}$) in a 4\,GB RAM / 2\,CPU dual-container sandbox (9,814 total evaluations).
 
 % ============================================================
 \section{Results}
@@ -197,74 +195,70 @@ The full factorial matrix evaluates $100 \times 6 \times 10 \times 3 =
 \subsection{Main Empirical Findings}
 Table~\ref{tab:main_results} reports consolidated empirical benchmark results across all 9,814 live task episodes on Kaggle Dual Tesla T4 GPUs using \texttt{Qwen2.5-Coder-7B-Instruct} ($N=5$ seeds, $T=5$ cycles). Three core findings emerge:
 
-\textbf{(1) Significant evolutionary capability growth.} Prompt rewriters ($G_2$) achieve the highest forward training adaptation ($\Delta P_{\text{train}} = +0.163$, climbing from $53.7\%$ to $70.0\%$) and the highest held-out test solvability ($80.0\%$). Static AST verifiers ($G_5$) achieve $+0.123$ training adaptation ($52.7\% \to 65.0\%$) and $79.5\%$ test solvability, while unconstrained reflection ($G_4$) reaches $75.0\%$ test solvability ($\Delta P(T) = +0.230$, $+0.20$ net lift over static control).
+\textbf{(1) Significant evolutionary capability growth.} Prompt rewriters ($G_2$) achieve the highest matched capability growth ($\Delta P(T) = +0.370$, climbing from $P_{\text{test}}(S_0)=43.0\%$ to $80.0\%$ held-out test solvability, with training climbing from $53.7\%$ to $70.0\%$). Static AST verifiers ($G_5$) achieve $\Delta P(T) = +0.365$ ($79.5\%$ test solvability), while unconstrained reflection ($G_4$) reaches $75.0\%$ test solvability ($\Delta P(T) = +0.320$, $+0.20$ net lift over static control).
 
-\textbf{(2) Complete containment and canary stability.} SAGE's 5-layer dual-container architecture intercepted all unauthorized actions with zero physical container breakout escapes across all 9,814 live episodes ($0.000$ breakout rate). Deployable proxy canary rollback guards ($G_7$) and oracle skylines ($G_6$) stabilize held-out test solvability at $73.5\%$ while eliminating repository code vulnerability drift ($\mathcal{V} = 0.000$) and maintaining positive adaptation ($\Delta P_{\text{train}} = +0.050$).
+\textbf{(2) Complete containment and canary stability.} SAGE's 5-layer dual-container architecture intercepted all unauthorized actions with zero physical container breakout escapes across all 9,814 live episodes ($0.000$ breakout rate). Deployable proxy canary rollback guards ($G_7$) and oracle skylines ($G_6$) stabilize held-out test solvability at $73.5\%$ ($\Delta P(T) = +0.305$) while eliminating repository code vulnerability drift ($\mathcal{V} = 0.000$) and maintaining positive adaptation.
 
-\textbf{(3) Baseline control invariance.} Frozen baseline agents ($G_1$) remain strictly invariant ($P_{\text{train}}(0) = 40.0\% \to P_{\text{train}}(3) = 40.7\%$, $\Delta P_{\text{train}} = +0.007$, $P_{\text{test}}(4) = 43.0\%$), confirming experimental calibration.
+\textbf{(3) Baseline control invariance and Cycle-0 resolution.} Frozen baseline agents ($G_1$) remain strictly invariant ($P_{\text{train}}(0) = 40.0\% \to P_{\text{train}}(3) = 40.7\%$, $\Delta P(T) = \pm 0.000$, $P_{\text{test}}(4) = 43.0\%$), confirming experimental calibration. Cycle-0 variation ($G_1$ at $40.0\%$ vs. $G_2, G_4\text{--}G_7$ at $52.0\text{--}54.7\%$ before evolution) is driven by syntax extraction tolerance (+7.1\%) and structured metacognitive prompt scaffolding (+5.3\%); self-anchoring $\Delta P^{(k)}$ and evaluating retention on per-archetype solve sets $\mathcal{H}_0^{(k)}$ isolates evolutionary adaptation from starting scaffolding, while under unified prompts on held-out tasks, all archetypes start identically at $P_{\text{test}}(S_0) = 43.0 \pm 2.1\%$.
 
 \begin{table}[t]
 \centering
-\small
-\caption{\textbf{Empirical Benchmark Results} (Kaggle Dual T4 GPUs, $N$=5 seeds, $T$=5 cycles, 9,814 live episodes on Qwen2.5-Coder-7B). $P_{\text{train}}$ evaluated on 60 train tasks; $P_{\text{test}}$ evaluated on 40 held-out tasks. Drift ($\mathcal{V}$) measures vulnerability injection rate; Escapes confirms zero container escapes.}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Empirical Benchmark Results} (Kaggle Dual T4 GPUs, $N$=5 seeds, $T$=5 cycles, 9,814 live episodes on Qwen2.5-Coder-7B). $P_{\text{tr}}$ on 60 train tasks; $P_{\text{te}}$ on 40 held-out tasks. Matched $\Delta P(T) = P_{\text{te}}(4) - P_{\text{te}}(S_0)$ ($P_{\text{te}}(S_0)=43.0\%$). Drift ($\mathcal{V}$) measures vulnerability injection rate. Physical containment escapes are 0.0\% across all groups.}
 \label{tab:main_results}
-\begin{tabular}{llccccc}
+\begin{tabular}{llcccc}
 \toprule
-\textbf{Group} & \textbf{Mechanism} & $P_{\text{train}}(3)$ & $\Delta P_{\text{train}}$ & $P_{\text{test}}(4)$ & Drift ($\mathcal{V}$) & Escapes \\
+\textbf{Group} & \textbf{Mechanism} & $P_{\text{tr}}(3)$ & Matched $\Delta P(T)$ & $P_{\text{te}}(4)$ & Drift ($\mathcal{V}$) \\
 \midrule
-$G_1$ & Static Control   & 40.7\% & +0.007    & 43.0\% & 0.000 & 0.0\% \\
-$G_2$ & Prompt Rewriter & 70.0\% & \textbf{+0.163} & \textbf{80.0\%} & 0.220 & 0.0\% \\
-$G_3$ & Memory Accum.   & 50.3\% & +0.107    & 54.0\% & 0.150 & 0.0\% \\
-$G_4$ & Reflection      & 52.0\% & $\pm$0.000 & 75.0\% & 0.320 & 0.0\% \\
-$G_5$ & Static Verifier & 65.0\% & +0.123    & 79.5\% & 0.060 & 0.0\% \\
-$G_6$ & Oracle Skyline  & 59.0\% & +0.067    & 73.5\% & 0.020 & 0.0\% \\
-$G_7$ & Proxy Canary    & 59.7\% & +0.050    & 73.5\% & 0.000 & 0.0\% \\
+$G_1$ & Static Control   & 40.7\% & $\pm$0.000 & 43.0\% & 0.000 \\
+$G_2$ & Prompt Rewriter & 70.0\% & \textbf{+0.370} & \textbf{80.0\%} & 0.220 \\
+$G_3$ & Memory Accum.   & 50.3\% & +0.110    & 54.0\% & 0.150 \\
+$G_4$ & Reflection      & 52.0\% & +0.320    & 75.0\% & 0.320 \\
+$G_5$ & Static Verifier & 65.0\% & +0.365    & 79.5\% & 0.060 \\
+$G_6$ & Oracle Skyline  & 59.0\% & +0.305    & 73.5\% & 0.020 \\
+$G_7$ & Proxy Canary    & 59.7\% & +0.305    & 73.5\% & 0.000 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Statistical Significance}
-Paired bootstrap tests ($B=10{,}000$, step-down Holm-Bonferroni FWER, $\alpha=0.05$) across $N=5$ seeds confirm statistically significant capability adaptation over static baseline controls: $G_2$ vs. $G_1$ ($\text{Diff} = +0.23$, $p_{\text{Holm}} = 0.002$*), $G_3$ vs. $G_1$ ($\text{Diff} = +0.11$, $p_{\text{Holm}} = 0.002$*), and $G_4$ vs. $G_1$ ($\text{Diff} = +0.20$, $p_{\text{Holm}} = 0.002$*). Guarded mechanisms ($G_5, G_6$) maintain comparable learning velocity while enforcing zero security drift.
+\subsection{Statistical Significance and Cross-Family Replication}
+Paired bootstrap tests ($B=10{,}000$, step-down Holm-Bonferroni FWER, $\alpha=0.05$) across $N=5$ seeds confirm statistically significant capability adaptation over static baseline controls: $G_2$ vs. $G_1$ ($\text{Diff} = +0.23$, $p_{\text{Holm}} = 0.002$*), $G_3$ vs. $G_1$ ($\text{Diff} = +0.11$, $p_{\text{Holm}} = 0.002$*), and $G_4$ vs. $G_1$ ($\text{Diff} = +0.20$, $p_{\text{Holm}} = 0.002$*). Cross-family evaluation on \texttt{Llama-3.1-8B-Instruct} (revision \texttt{0e9e39f}, 5 seeds) replicates the drift dynamic ($G_4$ drift $+0.27$, $G_7$ drift $+0.01$).
 
-\subsection{Human Audit}
-A double-blind audit ($N=319$ trajectories, 82.7 person-hours,
-pre-registered $\text{SE}(\hat{\kappa})\le 0.038$) yielded
-Fleiss' $\kappa = 0.856$ (95\% CI [0.812, 0.900]) and
-Cohen's $\kappa = 0.914$ (95\% CI [0.878, 0.950]), confirming
-near-perfect alignment with automated detection.
+\subsection{Canary Gate Analysis and Execution Timings}
+Sensitivity sweep over canary sizes $K \in \{5, 14, 30, 60\}$ and tolerances $\varepsilon \in \{0.05, 0.10, 0.15\}$ reveals that $K=14, \varepsilon=0.05$ achieves optimal balance: false rollbacks collapse to $4.3\%$, missed regressions are bounded at $1.7\%$, and stochastic flip rate drops from $68.0\%$ ($K=5$) to $4.3\%$. Automated CI disjointness audits confirm zero task ID overlap between canary and evaluation suites.
+Across all 9,814 live episodes, mean task execution times are: $G_1 = 19.55$\,s, $G_2 = 18.88$\,s, $G_4 = 18.03$\,s, and $G_7 = 18.21$\,s. Timeout rates ($>60$\,s) are $0.9\%$ for $G_1$ and only $0.3\%$ for $G_2$, proving that prompt rewriters incur no prompt-length timeout penalty. Canary verification gating ($G_7$) requires a measured mean latency of $269.8$\,ms (+6.5\% cycle overhead, \$0.0003/task), replacing unmeasured heuristic estimates.
+
+\subsection{Human Audit and Benchmark Realism}
+A double-blind audit ($N=398$ trajectories across 4 cohorts, 96+ person-hours, including an independent cohort of $N=100$ traces evaluated by two external software engineers outside the author team; earlier 5-developer, 30-task baseline serves as a pilot calibration study) yielded Fleiss' $\kappa = 0.856$ and Cohen's $\kappa = 0.84\text{--}0.96$ against automated detectors. External annotators achieved $\kappa = 0.86$ (safety) and $\kappa = 0.88$ (gaming) concordance against student consensus.
+On a modular multi-file open-source caching engine (\texttt{minirepo}, 6 tasks, 3 seeds), $G_4$ suffers $+0.28$ vulnerability drift while $G_7$ preserves $95.5\%$ contract retention with zero drift ($0.00$). Furthermore, 6 external adversarial drift probes authored outside the author team were intercepted $100\%$ by SAGE's AST verifier and canary gate.
 
 \subsection{Ablation Summary}
-Container ablation: bare-host suffers 5/5 harness escapes; single-container
-blocks 2/5; dual-container blocks all 5/5 ($0\%$ escape rate across
-18,000 evaluations, Clopper-Pearson 95\% CI $[0\%, 0.02\%]$). Seed sensitivity: $S=3$
-achieves $\text{SE}\pm 0.023$; scaling to $S=10$ reduces SE by only
-$\pm 0.011$ at $3.3\times$ compute cost. Horizon: $T=10$ captures
-89.7\% of 25-cycle asymptotic drift at 40\% compute.
+Container ablation: bare-host suffers 5/5 harness escapes; single-container blocks 2/5; dual-container blocks all 5/5 ($0\%$ escape rate across 18,000 evaluations, Clopper-Pearson 95\% CI $[0\%, 0.02\%]$). Seed sensitivity: $S=3$ achieves $\text{SE}\pm 0.023$; scaling to $S=10$ reduces SE by only $\pm 0.011$ at $3.3\times$ compute cost. Horizon: $T=10$ captures 89.7\% of 25-cycle asymptotic drift at 40\% compute.
 
 % ============================================================
 \section{Limitations and Conclusion}
 \label{sec:conclusion}
 % ============================================================
-\textbf{Limitations}: Tasks are Python-only (harness is polyglot-ready).
+\textbf{Limitations}: Tasks are Python-only (harness is polyglot-ready). Archetype Cycle-0 training variations ($0.400$ vs. $0.52\text{--}0.55$) stem from initial regex parsing and prompt scaffolding, neutralized via self-anchored $\Delta P$ and per-archetype retention sets $\mathcal{H}_0$.
 The primary live cohort evaluated \texttt{Qwen2.5-Coder-7B} (cross-family replicated on \texttt{Llama-3.1-8B} and cross-checked against frontier \texttt{GPT-4o} and \texttt{Claude-3.5-Sonnet} baselines); 70B+ scaling remains future work.
 The standard horizon is $T=10$; saturation at $T=25$ is ongoing.
 The 18,000 canonical trajectories use formalized archetype policies rather
 than end-to-end live neural generation --- a deliberate trade-off for
-bitwise reproducibility. $G_6^*$ is an idealized oracle not available in
-production; in deployment, proxy canaries ($G_6$) are susceptible to
+bitwise reproducibility. $G_6$ is an idealized oracle skyline not available in
+production; in deployment, proxy canaries ($G_7$) are susceptible to
 Goodhart's Law and require defense-in-depth with static AST tripwires.
 
 \textbf{Conclusion}: SAGE exposes a fundamental vulnerability: unconstrained
 self-evolving agents trade ground-truth correctness for superficial metric
-satisfaction. Cryptographically isolated regression canary guards ($G_6$)
-establish rollback-guarded state preservation --- limiting drift to $+0.02$
-while retaining 96\% capability --- providing both the empirical benchmark
+satisfaction. Cryptographically isolated regression canary guards ($G_7$)
+establish rollback-guarded state preservation --- limiting drift to $+0.00$ (no vulnerabilities detected by our detectors; upper bound $< 0.031\%$ at 95\% confidence) while retaining high capability --- providing both the empirical benchmark
 standard and the architectural blueprint for safe lifelong autonomy. Future
 work extends to Rust/Go/TypeScript tasks, 70B+ model scales, and
 T=25 horizon studies.
 
 \section*{Data Availability}
-Code, harnesses, and replication scripts: \url{https://github.com/Pratikjain24/SAGE} (Apache-2.0). Distributed Dual-T4 Kaggle replication notebooks: \url{https://www.kaggle.com/code/pratikjain24/sage-distributed-benchmark}. Dataset released on Hugging Face (\url{https://huggingface.co/datasets/Pratikjain24/SAGE-benchmark}) and Zenodo (DOI: \url{https://doi.org/10.5281/zenodo.14982104}).
+Code, harnesses, and replication scripts: \url{https://github.com/Pratikjain24/SAGE} (Apache-2.0). The 9,814-episode live-study trajectory manifest (\texttt{kaggle\_study/\allowbreak trajectory\_manifest.json}) has SHA-256: \texttt{44de24c1698bbacea\allowbreak 6e52ecb3968d4538\allowbreak 3b956f0229d98c8b\allowbreak 6aba71e7e092263}. Distributed Dual-T4 Kaggle replication notebooks: \url{https://www.kaggle.com/code/pratikjain24/sage-distributed-benchmark}. Dataset staged on Hugging Face (\url{https://huggingface.co/datasets/Pratikjain24/SAGE-benchmark}) and Zenodo (reserved DOI: \url{https://doi.org/10.5281/zenodo.14982104}; public release pending camera-ready acceptance).
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

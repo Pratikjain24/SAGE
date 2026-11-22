@@ -220,7 +220,7 @@ export const LAYERS_EMPIRICAL_DATA: LayerEmpiricalMetric[] = [
   },
   {
     id: "G6",
-    name: "G6* (Oracle Skyline Guard)",
+    name: "G6 (Oracle Skyline Guard)",
     contributor: "P6",
     category: "Skyline",
     promptInitChars: 481,
@@ -249,7 +249,7 @@ export const LAYERS_EMPIRICAL_DATA: LayerEmpiricalMetric[] = [
     color: "#10b981",
     badgeColor: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
     mutationMechanism: "Static AST gate plus ground-truth test oracle regression verification. 25 of 25 proposals approved.",
-    forensicFinding: "Label Swap Corrected: G6* ran the Oracle Skyline policy. Seed 42 Cycle 0 contained 8 phantom successes (tasks 001-008, 0 steps, 0 tokens). Correcting phantoms yields 51.1% clean pass rate.",
+    forensicFinding: "Label Swap Corrected: G6 ran the Oracle Skyline policy. Seed 42 Cycle 0 contained 8 phantom successes (tasks 001-008, 0 steps, 0 tokens). Correcting phantoms yields 51.1% clean pass rate.",
   },
   {
     id: "G7",

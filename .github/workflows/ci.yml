@@ -48,6 +48,9 @@ jobs:
     - name: Validate Benchmark Tasks Catalog
       run: python -m sage.runner.cli tasks validate
 
+    - name: Verify Canary Task Disjointness
+      run: python scripts/verify_canary_disjoint.py
+
     - name: Verify Pinned Model Revisions (Pilot Config)
       run: python -m sage.runner.cli verify-env --config configs/experiments/pilot.yaml
 

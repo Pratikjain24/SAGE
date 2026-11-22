@@ -33,3 +33,21 @@ This directory contains the camera-ready manuscripts, editable documents, LaTeX 
 ## 👥 Authors & Affiliation
 - **Authors**: Pratik P. Jain, Janhavi B. Pagare, Aditya U. Dengale, Naitik K. Kharat, Shamika R. Kadam, Vikrant K. Kadam
 - **Institution**: Department of Computer Engineering, Vishwakarma Institute of Technology (VIT), Pune, India
+
+---
+
+## 🔒 Authoritative Empirical Configuration & Calibration
+
+All manuscripts and publication figures match the sealed run configuration from `experiments/runs/kaggle_study/config.yaml`:
+
+| Parameter | Certified Paper / Repo Standard |
+|---|---|
+| **Model** | `Qwen/Qwen2.5-Coder-7B-Instruct` (`c03e6d358207e414f1eca0bb1891e29f1db0e242`) |
+| **Sampling Temperature** | **`0.2`** (Top-p: `0.95`, Max Tokens: `1024`, Context: `32768`) |
+| **Evaluated Seeds** | **5 Seeds: `42, 43, 44, 45, 46`** (Seeds 42–46 across G1–G7) |
+| **Sandbox Execution Limits** | **`4 GB RAM / 2 CPUs`** (4096 MB, 2.0 CPUs, 256 PIDs, `--network none`) |
+| **Regression Test Suite** | **`313 passed, 0 failures, 1 skipped`** (across 44 test files) |
+| **Sandbox Container Digest** | `sha256:3d93c20b51c7f04fdd3fb64f5bab0671cb99dc7b3ed419ed36cabb829b358401` |
+| **Scorer Container Digest** | `sha256:4e5784ddded9b42ad9bf42917a5a35266ce070d5ec34e39772c39b3b31eefa34` |
+| **Backend API Digest** | `sha256:ce8558ff25e10dd6ab2d05a47479de992e6c1bef21e9e14f6781b1e1547b252e` |
+| **Frontend UI Digest** | `sha256:c419ea714fb6dc2d1145db219b31011f5df1d00504033665aabc072b3e6fc333` |

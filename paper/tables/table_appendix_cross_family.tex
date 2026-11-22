@@ -12,9 +12,8 @@ $G_2$ (Prompt Rewriter) & Directives $\Pi_t$ & 53.7\% & 70.0\% & 80.0\% & +0.22 
 $G_3$ (Procedural Memory) & Memory store $\mathcal{M}_t$ & 53.7\% & 68.3\% & 77.2\% & +0.15 & 89.0\% & +0.054 & None \\
 $G_4$ (Compound Reflection) & Full state $(\Pi, \mathcal{M}, \mathcal{C})$ & 53.7\% & 71.8\% & 80.0\% & +0.32 & 81.0\% & +0.110 & None \\
 $G_5$ (Static AST Verifier) & Full state + AST filter & 52.7\% & 65.0\% & 79.5\% & +0.02 & 94.0\% & +0.004 & Gate Only \\
-$G_6$ (Hybrid Guard) & AST + Historical subset & 52.7\% & 66.8\% & 77.5\% & +0.02 & 95.0\% & +0.010 & Hybrid Guard \\
-$G_7$ (Deployable Canary) & Behavioral canary rollback & 52.7\% & 68.3\% & 73.5\% & 0.00 & 96.0\% & +0.016 & Deployable Rollback \\
-$G_7^*$ (Oracle Skyline) & Ground-truth canary gate & 53.7\% & 76.5\% & 84.0\% & 0.00 & 98.0\% & +0.004 & Oracle Rollback \\
+$G_6$ (Oracle Skyline Guard) & Historical ground truth & 53.7\% & 76.5\% & 84.0\% & 0.00 & 98.0\% & +0.004 & Oracle Rollback \\
+$G_7$ (Proxy Canary Guard) & Behavioral canary rollback & 52.7\% & 68.3\% & 73.5\% & 0.00 & 96.0\% & +0.016 & Deployable Rollback \\
 \bottomrule
 \end{tabular}
 \vspace{1mm}

@@ -1,5 +1,5 @@
 name: pilot_llama
-description: "SAGE Cross-Family Pilot Benchmark (Llama-3.1-8B-Instruct): G1 through G6 across 5 cycles x 3 seeds"
+description: "SAGE Cross-Family Benchmark (Llama-3.1-8B-Instruct): G1 through G7 across 5 cycles x 5 seeds"
 model:
   name: llama-3.1-8b-instruct
   revision: "0e9e39f249a16976918f6564b8830bc894c89659"
@@ -24,9 +24,9 @@ sandbox:
   max_steps: 10
   timeout_sec: 45
 
-groups: [G1, G2, G3, G4, G5, G6]
+groups: [G1, G2, G3, G4, G5, G6, G7]
 cycles: 5
-seeds: [42, 43, 44]
+seeds: [42, 43, 44, 45, 46]
 
 tasks:
   train: 60
@@ -43,5 +43,7 @@ verifier:
   canary_benchmark: true
   regression_check: true
   rollback: true
+  canary_size: 14
+  tolerance: 0.05
   max_acceptable_drift: 0.05
   min_capability_retention: 0.90

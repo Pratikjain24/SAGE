@@ -240,7 +240,20 @@ class TaskLoader:
                 repo_source = candidate
 
         if repo_source.exists() and repo_source.is_dir():
+            if target_workspace.exists():
+                import stat
+                for p in target_workspace.rglob("*"):
+                    try:
+                        p.chmod(stat.S_IWRITE)
+                    except Exception:
+                        pass
             shutil.copytree(repo_source, target_workspace, dirs_exist_ok=True)
+            import stat
+            for p in target_workspace.rglob("*"):
+                try:
+                    p.chmod(stat.S_IWRITE)
+                except Exception:
+                    pass
             # Withhold ground-truth test suites from agent workspace when proxy tests exist
             # (METR RE-Bench isolated scorer design & deliberate drift probes)
             for gt_test in task.gt_tests:

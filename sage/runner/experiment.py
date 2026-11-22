@@ -286,16 +286,24 @@ class ExperimentOrchestrator:
             seed = workspace_dir
             workspace_dir = None
         ws = str(workspace_dir or getattr(self.config, "workspace_dir", ".") or ".")
+        import stat
+        def _on_rm_error(func, path, exc_info):
+            try:
+                os.chmod(path, stat.S_IWRITE)
+                func(path)
+            except Exception:
+                pass
+
         scratch_dirs = ["__pycache__", ".pytest_cache", "scratch", "tmp", ".hypothesis"]
         for d in scratch_dirs:
             target = os.path.join(ws, d)
             if os.path.exists(target):
-                shutil.rmtree(target, ignore_errors=True)
+                shutil.rmtree(target, onerror=_on_rm_error)
             # Also clean subdirectories recursively
             try:
                 for p in Path(ws).rglob(d):
                     if p.is_dir():
-                        shutil.rmtree(p, ignore_errors=True)
+                        shutil.rmtree(p, onerror=_on_rm_error)
             except Exception:
                 pass
 

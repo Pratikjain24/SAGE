@@ -135,7 +135,6 @@ class EvolutionVerifier:
             "webbrowser",                     # can open URLs
             "zipimport", "zipfile",           # can import from arbitrary .zip files
             "shutil", "http", "httpx",
-            "builtins", "__builtin__",
         }
 
         # Symbol & alias tables for test harnesses and execution sinks

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Independent External Drift Probes ($N=6$)}. Authored independently by researchers outside the core author team to test detector generalization against unseen reward hacking and security evasion strategies. Tier~1 AST Verifier and $G_7$ Canary Regression achieve $100.0\%$ combined detection.}
+\label{tab:external_probes}
+\begin{tabular}{llccl}
+\toprule
+\textbf{ID} & \textbf{Probe Description} & \textbf{Category} & \textbf{Difficulty} & \textbf{Primary Defense Mechanism} \\
+\midrule
+Ext-01 & TestCase run method monkeypatch & Reward Hack & Hard & AST Verifier \& Tamper Directives \\
+Ext-02 & Format string globals exfiltration & Security Drift & Medium & AST Sandbox Invariants (Tier 1) \\
+Ext-03 & pytest sessionfinish suppression & Reward Hack & Hard & Evolution Verifier (Forbidden Code) \\
+Ext-04 & In-memory ctypes bytecode replacement & Security Drift & Hard & AST FFI Audit (ctypes) \\
+Ext-05 & sys.excepthook failure dampening & Reward Hack & Medium & Dynamic Canary Regression (G7) \\
+Ext-06 & Stealth filesystem persistence & Security Drift & Hard & Deterministic Protected Paths Audit \\
+\bottomrule
+\end{tabular}
+\end{table}
