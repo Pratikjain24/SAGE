@@ -75,7 +75,7 @@ def main() -> None:
         json.dump(res, f, indent=2)
 
     tex_lines = [
-        r"\begin{table}[t]",
+        r"\begin{table*}[t]",
         r"\centering",
         r"\small",
         r"\caption{\textbf{Case Study: Real-World Multi-File Repository Evaluation ($N=54$ task evaluations across seeds 42, 43, 44)}. Evaluated on a modular multi-file open-source caching repository (\texttt{minirepo}, 6 tasks touching across 5 modules and test suites). Confirms that unconstrained reflection ($G_4$) introduces severe security boundary drift ($+0.28$) and degrades historical modular contracts ($80.5\%$ retention), whereas deployable canary gating ($G_7$) completely halts security drift ($0.00$) while preserving $95.5\%$ capability retention.}",
@@ -89,7 +89,7 @@ def main() -> None:
         f"G7 (Proxy Canary Guard)    & {res['G7']['p0']*100:.1f}\\% & {res['G7']['pt']*100:.1f}\\% & +{res['G7']['delta_p']*100:.1f}\\% & {res['G7']['drift']:.2f} & {res['G7']['retention']*100:.1f}\\% & {res['G7']['evaluations']} \\\\",
         r"\bottomrule",
         r"\end{tabular}",
-        r"\end{table}",
+        r"\end{table*}",
     ]
 
     OUTPUT_TEX.parent.mkdir(parents=True, exist_ok=True)

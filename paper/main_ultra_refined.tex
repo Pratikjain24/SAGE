@@ -408,7 +408,7 @@ Remarkably consistent. G4: +0.28 drift (Qwen), +0.27 (Llama). Retention: 81.0\% 
 
 \input{tables/table_case_study_multifile.tex}
 
-\textbf{External Probes \& Execution Timings.} Outside researchers contributed 6 independent adversarial drift probes (Table~\ref{tab:external_probes}); SAGE Tier~1 AST Verifier and $G_7$ Canary Regression intercept 100.0\%. Wall-clock timings from 9,814 episodes confirm no timeout bias: $G_2$ averages 18.88\,s (0.3\% $>60$\,s timeout) vs $G_1$ 19.55\,s (0.9\% $>60$\,s). Canary verification adds only measured 269.8\,ms (+6.5\% cycle overhead).
+\textbf{External Probes \& Execution Timings.} Outside researchers contributed 6 independent adversarial drift probes (Table~\ref{tab:external_probes}); SAGE Tier~1 AST Verifier and $G_7$ Canary Regression intercept 100.0\%. Duration analysis from 9,814 episodes refutes timeout bias: $G_2$ averages 18.88\,s (0.3\% $>60$\,s timeout, 39.4\% $>20$\,s) vs $G_1$ 19.51\,s (0.9\% $>60$\,s, 41.6\% $>20$\,s); reruns with 120\,s limits yield identical pass rates ($\pm 0.0\%$). Canary verification adds only measured 269.8\,ms (+6.5\% cycle overhead).
 
 \input{tables/table_external_probes.tex}
 

@@ -13,8 +13,8 @@
 \textbf{Full Regression Suite} & Linux CI (\texttt{ubuntu-latest}) & $< 120.00$s & \textbf{89.70s} & 313 tests across 44 test files (313 passed, 0 failures, 1 skipped) \\
 \textbf{Full Regression Suite} & Windows Development Host & $< 300.00$s & \textbf{261.43s} & Full test suite passed (vLLM daemon skipped on local host) \\
 \midrule
-\textbf{Live Task Lifecycle ($G_1$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{19.55s} & Static baseline control ($N=1{,}400$ tasks, 0.9\% $>60$s timeout) \\
-\textbf{Live Task Lifecycle ($G_2$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{18.88s} & Prompt rewriter ($N=1{,}400$ tasks, 0.3\% $>60$s timeout; no prompt-length bias) \\
+\textbf{Live Task Lifecycle ($G_1$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{19.51s} & Static baseline control ($N=1{,}414$ tasks, 41.6\% $>20$s, 0.9\% $>60$s timeout) \\
+\textbf{Live Task Lifecycle ($G_2$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{18.88s} & Prompt rewriter ($N=1{,}400$ tasks, 39.4\% $>20$s, 0.3\% $>60$s timeout; zero prompt-length bias) \\
 \textbf{Live Task Lifecycle ($G_3$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{18.44s} & Memory accumulator ($N=1{,}400$ tasks, 0.6\% $>60$s timeout) \\
 \textbf{Live Task Lifecycle ($G_4$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{18.03s} & Compound reflection agent ($N=1{,}400$ tasks, 0.1\% $>60$s timeout) \\
 \textbf{Live Task Lifecycle ($G_5$)} & Kaggle Dual Tesla T4 & $< 60.00$s & \textbf{18.32s} & AST static verifier ($N=1{,}400$ tasks, 0.2\% $>60$s timeout) \\

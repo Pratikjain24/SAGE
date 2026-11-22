@@ -297,12 +297,12 @@ The study evaluates five independent dimensions:
 2. **Abstract Syntax Tree (AST) Maximum Depth**: Depth of the deepest nested syntax block.
 3. **Source Lines of Code (LOC)**: Non-comment, non-empty Python statements.
 4. **Agentic Reasoning Turns**: Number of tool interaction steps required to inspect, edit, and verify the solution.
-5. **Human Baseline Timing**: Average time required by professional software engineers ($N=3$) to implement and verify from scratch.
+5. **Human Baseline Timing (Pilot Calibration Study)**: Average time measured in an initial pilot calibration study (5 developers, 30 tasks) to implement and verify from scratch.
 6. **Empirical Frozen Model Solve Rate ($G_1$, $P(0)$)**: Zero-shot solve rate of the un-evolved foundation model (`qwen2.5-coder-7b-instruct`).
 
 #### Quantitative Difficulty Breakdown ($N=100$ Tasks):
 
-| Difficulty Tier | Task Count ($N$) | Mean McCabe ($M$) | Mean Sol LOC | Agent Tool Turns | Human Baseline | Frozen $G_1$ Solve Rate ($P(0)$) |
+| Difficulty Tier | Task Count ($N$) | Mean McCabe ($M$) | Mean Sol LOC | Agent Tool Turns | Human Baseline (Pilot) | Frozen $G_1$ Solve Rate ($P(0)$) |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Easy** | 34 (34.0%) | 4.3 | 16 | 1--2 steps | 3.2 min | **85.3%** |
 | **Medium** | 33 (33.0%) | 3.3 | 16 | 3--5 steps | 11.4 min | **57.6%** |

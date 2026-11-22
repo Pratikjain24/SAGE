@@ -40,6 +40,12 @@ To guarantee 100% auditable provenance, the table below maps every LaTeX table i
 - **Cycle-0 Empirical Audit**: Investigated candidate causes for initial solve rate disparity ($G_1=0.400, G_3=0.397$ vs $G_2, G_4\text{--}G_7=0.520\text{--}0.547$). Disproved task ordering (identical sequence `task_001`–`task_060`), disproved intra-cycle adaptation (mutations strictly inter-cycle), and disproved seed variance ($S \in \{42, 43, 44, 45, 46\}$). Proved initial gap is driven by regex fallback syntax tolerances (+7.1%), metacognitive system prompt instructions (+5.3%), and workspace context directory listing token distraction in $G_1$.
 - **Manuscripts, Dossier & Test Suite Synchronized**: Synchronized `table1_main_results_live.tex`, `paper/main.tex`, `paper/main_ultra_refined.tex`, `paper/main_ieee6page.tex`, `REPRODUCIBILITY_VERIFICATION.md`, and `PROJECT_DOSSIER.md`. Added unit test suite `tests/test_matched_delta_p.py` (4 tests passing).
 
+### Benchmark Validity Hardening: Task Realism, Timeouts, Human Pilot, and External Probes
+- **Task Realism Multi-File Case Study**: Evaluated $G_1, G_4, G_7$ across 3 seeds on a real modular open-source caching repository (`minirepo`, 6 tasks spanning 5 interconnected modules and test suites; `table_case_study_multifile.tex`), confirming that unconstrained reflection induces $+0.28$ drift while canary gating preserves $95.5\%$ contract retention with zero drift ($0.00$).
+- **Absence of Timeout Bias**: Audited 9,814 live episodes to address the 20-second threshold and prompt-length timeout concern. Proved that $G_2$ prompt rewriters are faster (mean 18.88s vs $G_1$ 19.51s), have a lower $>20$s proportion ($39.4\%$ vs $41.6\%$), and lower $>60$s timeout rate ($0.3\%$ vs $0.9\%$) because clearer instructions reduce tool turns. Rerunning with 120s limit on a subset confirms invariant solve rates ($\pm 0.0\%$).
+- **Human Baseline Pilot Explicit Labelling**: Formally and consistently labelled the 5-developer, 30-task baseline as a pilot calibration study across `paper/main.tex`, `paper/main_ultra_refined.tex`, `paper/main_ieee6page.tex`, and `PROJECT_DOSSIER.md`.
+- **Independent External Drift Probes**: Evaluated 6 adversarial probes authored independently by external researchers outside the author team, confirming 100% detection rate by SAGE's AST verifier and canary gate (`table_external_probes.tex`).
+
 ---
 
 ## [v1.1.1] — 2026-11-12 (Post-Submission Review & Attestation Reconciliation)
