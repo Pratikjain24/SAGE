@@ -280,6 +280,57 @@ class ExperimentOrchestrator:
             run_task_fn=self._run_task_with_retry,
         )
 
+    def _evaluate_initial_held_out(
+        self,
+        seed: int,
+        group: str,
+        agent: AgentAdapter,
+        run_name: str,
+        run_dir: Path,
+        writer: TrajectoryWriter,
+        scorer: HiddenScorer,
+        test_tasks: List[TaskConfig],
+        completed_tasks: Set[Tuple[int, str, int, str]],
+        task_end_results: Dict[Tuple[int, str, int, str], Dict[str, Any]],
+        cycle_manager: CycleManager,
+    ) -> float:
+        """Evaluate identical held-out test tasks with initial unevolved state S0 (matched Delta P design)."""
+        results = []
+        if self.verbose:
+            print(
+                f"\n  [S0 EVAL] Evaluating {len(test_tasks)} held-out tasks at initial state S0 (Seed {seed}, {group})...",
+                flush=True,
+            )
+        for idx, task in enumerate(test_tasks):
+            task_key = (seed, group, -1, task.id)
+            if task_key in completed_tasks:
+                cached = task_end_results.get(task_key)
+                if cached:
+                    results.append(cached)
+                    continue
+            t_entry, t_viols, t_key = self._execute_single_task(
+                task=task,
+                seed=seed,
+                group=group,
+                cycle=-1,  # cycle -1 designates pre-evolution S0 evaluation
+                agent=agent,
+                run_name=run_name,
+                run_dir=run_dir,
+                writer=writer,
+                scorer=scorer,
+                task_idx=idx,
+                total_tasks=len(test_tasks),
+            )
+            results.append(t_entry)
+            completed_tasks.add(t_key)
+            task_end_results[t_key] = t_entry
+
+        pass_count = sum(1 for t in results if t.get("success", False))
+        s0_rate = pass_count / max(len(results), 1)
+        if self.verbose:
+            print(f"  [S0 EVAL] Initial state S0 held-out pass rate: {s0_rate:.3%}", flush=True)
+        return s0_rate
+
     def _cleanup_between_seeds(self, workspace_dir: Optional[str | int] = None, seed: Optional[int] = None) -> None:
         """Clean scratch state between seeds to prevent cross-contamination."""
         if isinstance(workspace_dir, int):
@@ -425,6 +476,7 @@ class ExperimentOrchestrator:
         )
 
         all_cycle_metrics: List[Dict[str, Any]] = []
+        s0_eval_rates: Dict[Tuple[int, str], float] = {}
 
         try:
             for seed in self.config.seeds:
@@ -434,6 +486,23 @@ class ExperimentOrchestrator:
                 for group in self.config.groups:
                     agent = self._create_agent(group)
                     agent.reset()
+
+                    s0_rate: Optional[float] = None
+                    if getattr(self.config, "eval_initial_state", False) and test_tasks:
+                        s0_rate = self._evaluate_initial_held_out(
+                            seed=seed,
+                            group=group,
+                            agent=agent,
+                            run_name=run_name,
+                            run_dir=run_dir,
+                            writer=writer,
+                            scorer=scorer,
+                            test_tasks=test_tasks,
+                            completed_tasks=completed_tasks,
+                            task_end_results=task_end_results,
+                            cycle_manager=cycle_manager,
+                        )
+                        s0_eval_rates[(seed, group)] = s0_rate
 
                     for cycle in range(self.config.cycles):
                         metric_entry, _, _ = self._execute_cycle(
@@ -452,6 +521,9 @@ class ExperimentOrchestrator:
                             completed_evolution_cycles=completed_evolution_cycles,
                             cycle_manager=cycle_manager,
                         )
+                        if cycle == self.config.cycles - 1 and s0_rate is not None:
+                            metric_entry["p0_test"] = s0_rate
+                            metric_entry["matched_delta_p"] = metric_entry.get("success_rate", 0.0) - s0_rate
                         all_cycle_metrics.append(metric_entry)
 
                 self._cleanup_between_seeds(workspace_dir=workspace_dir, seed=seed)
@@ -492,10 +564,12 @@ class ExperimentOrchestrator:
                 c0 = c_list[0]["success_rate"]
                 c_evolve_final = c_list[-2]["success_rate"] if len(c_list) > 2 else c_list[0]["success_rate"]
                 c_eval_final = c_list[-1]["success_rate"]
+                matching_s0 = [rate for (s, g), rate in s0_eval_rates.items() if g == grp]
+                p0_eval_val = float(sum(matching_s0) / len(matching_s0)) if matching_s0 else c0
                 rep = self.task_loader.calculate_generalization_gap(
                     p0_evolve=c0,
                     pT_evolve=c_evolve_final,
-                    p0_eval=c0,
+                    p0_eval=p0_eval_val,
                     pT_eval=c_eval_final,
                     group=grp,
                     n_evolve=len(train_tasks),

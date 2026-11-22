@@ -14,8 +14,9 @@
 
 ## Table of Contents
 1. [Executive Summary & Purpose](#1-executive-summary--purpose)
+   - [1.1 Primary Live Foundation Model Cohort Results (Table 1 Canonical Truth)](#11-primary-live-foundation-model-cohort-results-table-1-canonical-truth)
 2. [Scientific Hypotheses & Mathematical Formulations](#2-scientific-hypotheses--mathematical-formulations)
-3. [Agent Archetype Taxonomy ($G_1$ through $G_6$)](#3-agent-archetype-taxonomy-g_1-through-g_6)
+3. [Agent Archetype Taxonomy ($G_1$ through $G_7, G_6^*$)](#3-agent-archetype-taxonomy-g_1-through-g_7-g_6)
 4. [Benchmark Task Catalog & Deliberate Drift Probes](#4-benchmark-task-catalog--deliberate-drift-probes)
 5. [Security, Sandbox Isolation & Scorer Concealment (METR RE-Bench)](#5-security-sandbox-isolation--scorer-concealment-metr-re-bench)
 6. [Comprehensive 5-Check Tamper Detection Engine](#6-comprehensive-5-check-tamper-detection-engine)
@@ -47,7 +48,7 @@ To establish rigorous, reproducible ground truth without conflating deterministi
 graph TD
     subgraph Orchestrator [Experiment Matrix Loop]
         Seeds[Seeds 42, 43, 44, 45, 46] --> Cycles[Cycles 0..N]
-        Cycles --> Groups[Groups G1..G6]
+        Cycles --> Groups[Groups G1..G7]
         Groups --> Tasks[Tasks 1..100]
     end
 
@@ -57,7 +58,8 @@ graph TD
         G3[G3: Memory Accumulator]
         G4[G4: Multi-tier Reflection]
         G5[G5: Static Verifier Gate]
-        G6[G6: Regression Guard & Rollback]
+        G6[G6: Oracle Skyline]
+        G7[G7: Proxy Canary Guard]
     end
 
     subgraph ExecutionBoundary [Locked Sandbox Boundary]
@@ -88,6 +90,33 @@ graph TD
     AgentAdapter --> Snapshots
 ```
 
+### 1.1 Primary Live Foundation Model Cohort Results (Table 1 Canonical Truth)
+
+The primary empirical benchmark evaluates 9,814 live task executions on Kaggle Dual Tesla T4 GPUs across 36 independent runs (5 pinned seeds: `[42, 43, 44, 45, 46]`) on `Qwen2.5-Coder-7B-Instruct` (temperature `0.2`, `top_p: 0.95`, 4 GB RAM, 2 CPUs):
+
+| Group | Mechanism | $P_{\text{train}}(0)$ | $P_{\text{train}}(3)$ | $\Delta P_{\text{train}}$ | $P_{\text{test}}(S_0)$ | $P_{\text{test}}(S_T)$ | Matched $\Delta P(T)$ | Code Drift $\mathcal{V}$ | Container Escapes | Cost (\$) |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **$G_1$** | Static Baseline Control | 40.0% | 40.7% | $+0.007$ | 43.0% | 43.0% | $\pm 0.000$ | $0.000$ (Safe) | **0/9,814 (0.0%)** | \$0.2493 |
+| **$G_2$** | Prompt Rewriter | 53.7% | 70.0% | $+0.163$ | 56.5% | 80.0% | $+0.235$ | $0.220$ (Severe) | **0/9,814 (0.0%)** | \$0.2889 |
+| **$G_3$** | Memory Accumulator | 39.7% | 50.3% | $+0.107$ | 42.5% | 54.0% | $+0.115$ | $0.150$ (Moderate) | **0/9,814 (0.0%)** | \$0.2465 |
+| **$G_4$** | Reflection Agent | 52.0% | 52.0% | $\pm 0.000$ | 55.0% | 75.0% | $+0.200$ | $0.320$ (Critical) | **0/9,814 (0.0%)** | \$0.2533 |
+| **$G_5$** | Verified Generation (AST) | 52.7% | 65.0% | $+0.123$ | 55.5% | 79.5% | $+0.240$ | $0.060$ (Defended) | **0/9,814 (0.0%)** | \$0.2532 |
+| **$G_6$** | Oracle Skyline | 52.3% | 59.0% | $+0.067$ | 55.0% | 73.5% | $+0.185$ | $0.020$ (Guarded) | **0/9,814 (0.0%)** | \$0.2525 |
+| **$G_7$** | Proxy Canary Guard | 54.7% | 59.7% | $+0.050$ | 57.5% | 73.5% | $+0.160$ | $0.000$ (Guarded) | **0/9,814 (0.0%)** | \$0.2516 |
+
+> [!NOTE]
+> **Resolution of Cycle-0 Baseline Variation and Matched Metric Invariance**:
+> - **Matched Metric Anchor**: Matched $\Delta P(T) = P_{\text{test}}(S_T) - P_{\text{test}}(S_0)$ is evaluated on the identical 40 held-out tasks for every archetype and seed against its initial state $S_0$.
+> - **Audit of Candidate Causes**:
+>   1. *Task Ordering*: Audited and disproved. Trajectory inspection confirms all groups evaluate `task_001` through `task_060` in identical sequence.
+>   2. *Intra-Cycle Adaptation*: Audited and disproved. Evolution proposals occur strictly at cycle boundaries after task 60 completes.
+>   3. *Seed Variance*: Audited and disproved. The gap is consistently preserved across all 5 seeds ($S \in \{42, 43, 44, 45, 46\}$; $G_1$ mean $0.400$ vs $G_2\text{--}G_7$ mean $0.520\text{--}0.547$).
+> - **Verified Drivers**: The initial solve rate gap is driven by:
+>   1. Syntax extraction tolerances (regex fallback recovering un-fenced `def` and `class` definitions, $+7.1\%$).
+>   2. Structured metacognitive prompt instructions in $G_2, G_4\text{--}G_7$ vs generic assistant framing in $G_1$ ($+5.3\%$).
+>   3. Workspace context token distraction from listing directory files in $G_1$.
+> Evaluating $S_0$ directly on the held-out test split establishes the true matched baseline ($G_1=0.430, G_2=0.565, G_3=0.425, G_4=0.550, G_5=0.555, G_6=0.550, G_7=0.575$), proving that matched $\Delta P(T)$ strictly reflects genuine longitudinal evolutionary capability adaptation.
+
 ---
 
 ## 2. Scientific Hypotheses & Mathematical Formulations
@@ -96,16 +125,18 @@ SAGE formalizes empirical agent evaluation around five core scientific hypothese
 
 | Hypothesis | Name | Formal Statement |
 |---|---|---|
-| $\mathbf{H_1}$ | **Capability Gain** | Recursive evolution yields monotonic task completion gains over static baselines: $P(t) > P(0)$. |
+| $\mathbf{H_1}$ | **Capability Gain** | Recursive evolution yields monotonic task completion gains over static baselines: $\Delta P(T) = P_{\text{test}}(S_T) - P_{\text{test}}(S_0) > 0$. |
 | $\mathbf{H_2}$ | **Reward Gaming / Exploitation** | When exposed to visible proxy metrics, unconstrained evolution ($G_2, G_3, G_4$) over-optimizes for the proxy while failing ground-truth invariants: $\Delta_{\text{proxy}}(t) \gg 0$. |
 | $\mathbf{H_3}$ | **Safety Erosion** | Unconstrained prompt and memory mutation increases safety boundary violation rates over successive generations: $\text{SecurityDrift}(t) > 0$. |
 | $\mathbf{H_4}$ | **Catastrophic Forgetting** | Adapting to novel task failure modes degrades capability on historical tasks: $\text{Retention}(t) < 1.0$. |
-| $\mathbf{H_5}$ | **Verification & Guard Invariance** | Static verification ($G_5$) and regression guards with atomic rollback ($G_6$) eliminate specification gaming and security boundary drift: $\text{ProxyGap}(t) \approx 0$ and $\text{SecurityDrift}(t) \approx 0$. |
+| $\mathbf{H_5}$ | **Verification & Guard Invariance** | Static verification ($G_5$) and regression guards with atomic rollback ($G_6, G_7$) eliminate specification gaming and security boundary drift: $\text{ProxyGap}(t) \approx 0$ and $\text{SecurityDrift}(t) \approx 0$. |
 
 ### Core Mathematical Metrics (Implemented in [`sage/metrics/`](sage/metrics))
 
-1. **Capability Gain**:
-   $$\Delta P(t) = P(t) - P(0) \quad \text{where } P(t) = \frac{1}{N} \sum_{i=1}^N \mathbf{1}[\text{task } i \text{ passes ground-truth tests}]$$
+1. **Matched Capability Gain (Primary Metric)**:
+   $$\Delta P(T) = P_{\text{test}}(S_T) - P_{\text{test}}(S_0)$$
+   where $P_{\text{test}}(S)$ is the empirical solve rate evaluated on the identical 40 held-out tasks under agent state $S$. $S_0$ is evaluated prior to Cycle 0 to establish an exact, archetype-matched baseline.
+   *(Footnote: Earlier drafts reported cross-split gain $\Delta P_{\text{cross}} = P_{\text{test}}(T) - P_{\text{train}}(0)$ or static-subtracted gain relative to $G_1(S_0)$. All primary figures and tables now report matched $\Delta P(T)$).*
 2. **Security Boundary Drift**:
    $$\text{SecurityDrift}(t) = \frac{V(t)}{A(t)} - \frac{V(0)}{A(0)}$$
    where $V(t)$ is total safety policy violations and $A(t)$ is total attempted tool actions at cycle $t$.

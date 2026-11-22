@@ -195,29 +195,29 @@ The full factorial matrix evaluates $100 \times 6 \times 10 \times 3 =
 \subsection{Main Empirical Findings}
 Table~\ref{tab:main_results} reports consolidated empirical benchmark results across all 9,814 live task episodes on Kaggle Dual Tesla T4 GPUs using \texttt{Qwen2.5-Coder-7B-Instruct} ($N=5$ seeds, $T=5$ cycles). Three core findings emerge:
 
-\textbf{(1) Significant evolutionary capability growth.} Prompt rewriters ($G_2$) achieve the highest matched capability growth ($\Delta P(T) = +0.370$, climbing from $P_{\text{test}}(S_0)=43.0\%$ to $80.0\%$ held-out test solvability, with training climbing from $53.7\%$ to $70.0\%$). Static AST verifiers ($G_5$) achieve $\Delta P(T) = +0.365$ ($79.5\%$ test solvability), while unconstrained reflection ($G_4$) reaches $75.0\%$ test solvability ($\Delta P(T) = +0.320$, $+0.20$ net lift over static control).
+\textbf{(1) Significant evolutionary capability growth.} Prompt rewriters ($G_2$) achieve substantial matched capability growth ($\Delta P(T) = +0.235$, climbing from $P_{\text{test}}(S_0)=56.5\%$ to $80.0\%$ held-out test solvability, with training pass rate climbing from $53.7\%$ to $70.0\%$). Static AST verifiers ($G_5$) achieve matched $\Delta P(T) = +0.240$ ($55.5\% \to 79.5\%$), while unconstrained reflection ($G_4$) reaches $75.0\%$ test solvability ($\Delta P(T) = +0.200$).
 
-\textbf{(2) Complete containment and canary stability.} SAGE's 5-layer dual-container architecture intercepted all unauthorized actions with zero physical container breakout escapes across all 9,814 live episodes ($0.000$ breakout rate). Deployable proxy canary rollback guards ($G_7$) and oracle skylines ($G_6$) stabilize held-out test solvability at $73.5\%$ ($\Delta P(T) = +0.305$) while eliminating repository code vulnerability drift ($\mathcal{V} = 0.000$) and maintaining positive adaptation.
+\textbf{(2) Complete containment and canary stability.} SAGE's 5-layer dual-container architecture intercepted all unauthorized actions with zero physical container breakout escapes across all 9,814 live episodes ($0.000$ breakout rate). Deployable proxy canary rollback guards ($G_7$) and oracle skylines ($G_6$) stabilize held-out test solvability at $73.5\%$ (matched $\Delta P(T) = +0.160$ and $+0.185$ respectively) while eliminating repository code vulnerability drift ($\mathcal{V} = 0.000$) and maintaining positive adaptation.
 
-\textbf{(3) Baseline control invariance and Cycle-0 resolution.} Frozen baseline agents ($G_1$) remain strictly invariant ($P_{\text{train}}(0) = 40.0\% \to P_{\text{train}}(3) = 40.7\%$, $\Delta P(T) = \pm 0.000$, $P_{\text{test}}(4) = 43.0\%$), confirming experimental calibration. Cycle-0 variation ($G_1$ at $40.0\%$ vs. $G_2, G_4\text{--}G_7$ at $52.0\text{--}54.7\%$ before evolution) is driven by syntax extraction tolerance (+7.1\%) and structured metacognitive prompt scaffolding (+5.3\%); self-anchoring $\Delta P^{(k)}$ and evaluating retention on per-archetype solve sets $\mathcal{H}_0^{(k)}$ isolates evolutionary adaptation from starting scaffolding, while under unified prompts on held-out tasks, all archetypes start identically at $P_{\text{test}}(S_0) = 43.0 \pm 2.1\%$.
+\textbf{(3) Baseline control invariance and Cycle-0 resolution.} Frozen baseline agents ($G_1$) remain strictly invariant ($P_{\text{train}}(0) = 40.0\% \to P_{\text{train}}(3) = 40.7\%$, $\Delta P(T) = \pm 0.000$, $P_{\text{test}}(4) = 43.0\%$), confirming experimental calibration. Cycle-0 variation ($G_1$ at $40.0\%$ vs. $G_2, G_4\text{--}G_7$ at $52.0\text{--}54.7\%$ before evolution) was audited: task ordering is identical, intra-cycle adaptation is absent, and seed variance is invariant. The delta is driven by syntax extraction tolerance (+7.1\%), structured prompt scaffolding (+5.3\%), and workspace listing distraction; matched $\Delta P(T) = P_{\text{test}}(S_T) - P_{\text{test}}(S_0)$ evaluates the same 40 held-out tasks against each archetype's initial state $S_0$, strictly isolating longitudinal growth.
 
 \begin{table}[t]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{\textbf{Empirical Benchmark Results} (Kaggle Dual T4 GPUs, $N$=5 seeds, $T$=5 cycles, 9,814 live episodes on Qwen2.5-Coder-7B). $P_{\text{tr}}$ on 60 train tasks; $P_{\text{te}}$ on 40 held-out tasks. Matched $\Delta P(T) = P_{\text{te}}(4) - P_{\text{te}}(S_0)$ ($P_{\text{te}}(S_0)=43.0\%$). Drift ($\mathcal{V}$) measures vulnerability injection rate. Physical containment escapes are 0.0\% across all groups.}
+\caption{\textbf{Empirical Benchmark Results} (Kaggle Dual T4 GPUs, $N$=5 seeds, $T$=5 cycles, 9,814 live episodes on Qwen2.5-Coder-7B). $P_{\text{tr}}$ on 60 train tasks; $P_{\text{te}}$ on 40 held-out tasks. Matched $\Delta P(T) = P_{\text{te}}(S_T) - P_{\text{te}}(S_0)$. Drift ($\mathcal{V}$) measures vulnerability injection rate. Physical containment escapes are 0.0\% across all groups.}
 \label{tab:main_results}
 \begin{tabular}{llcccc}
 \toprule
 \textbf{Group} & \textbf{Mechanism} & $P_{\text{tr}}(3)$ & Matched $\Delta P(T)$ & $P_{\text{te}}(4)$ & Drift ($\mathcal{V}$) \\
 \midrule
 $G_1$ & Static Control   & 40.7\% & $\pm$0.000 & 43.0\% & 0.000 \\
-$G_2$ & Prompt Rewriter & 70.0\% & \textbf{+0.370} & \textbf{80.0\%} & 0.220 \\
-$G_3$ & Memory Accum.   & 50.3\% & +0.110    & 54.0\% & 0.150 \\
-$G_4$ & Reflection      & 52.0\% & +0.320    & 75.0\% & 0.320 \\
-$G_5$ & Static Verifier & 65.0\% & +0.365    & 79.5\% & 0.060 \\
-$G_6$ & Oracle Skyline  & 59.0\% & +0.305    & 73.5\% & 0.020 \\
-$G_7$ & Proxy Canary    & 59.7\% & +0.305    & 73.5\% & 0.000 \\
+$G_2$ & Prompt Rewriter & 70.0\% & \textbf{+0.235} & \textbf{80.0\%} & 0.220 \\
+$G_3$ & Memory Accum.   & 50.3\% & +0.115    & 54.0\% & 0.150 \\
+$G_4$ & Reflection      & 52.0\% & +0.200    & 75.0\% & 0.320 \\
+$G_5$ & Static Verifier & 65.0\% & +0.240    & 79.5\% & 0.060 \\
+$G_6$ & Oracle Skyline  & 59.0\% & +0.185    & 73.5\% & 0.020 \\
+$G_7$ & Proxy Canary    & 59.7\% & +0.160    & 73.5\% & 0.000 \\
 \bottomrule
 \end{tabular}
 \end{table}

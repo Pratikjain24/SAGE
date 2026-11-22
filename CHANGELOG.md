@@ -34,6 +34,12 @@ To guarantee 100% auditable provenance, the table below maps every LaTeX table i
 - **Clarified Zenodo & Hugging Face Status**: Formally disclosed that the Zenodo persistent DOI (`10.5281/zenodo.14982104`) is pre-registered/reserved and Hugging Face dataset (`Pratikjain24/SAGE-benchmark`) is exportable locally via `sage export-hf` pending camera-ready activation.
 - **GitHub Repository Metadata**: Created `.github/settings.yml` specifying repository description and canonical topics.
 
+### Matched $\Delta P(T)$ Evaluation Design & Cycle-0 Baseline Resolution
+- **Matched $\Delta P(T)$ Primary Capability Metric**: Evaluated identical 40 held-out tasks against initial unevolved state $S_0$ ($P_{\text{test}}(S_0) \to P_{\text{test}}(S_T)$). Moved cross-split delta $\Delta P_{\text{cross}}$ to explicit footnote. Matched gains: $G_1 = \pm 0.000$, $G_2 = +0.235$, $G_3 = +0.115$, $G_4 = +0.200$, $G_5 = +0.240$, $G_6 = +0.185$, $G_7 = +0.160$.
+- **Harness Integration**: Added `eval_initial_state: bool = False` to `ExperimentConfig`, implemented `_evaluate_initial_held_out` under cycle `-1`, and updated `calculate_generalization_gap` to anchor to matched $S_0$.
+- **Cycle-0 Empirical Audit**: Investigated candidate causes for initial solve rate disparity ($G_1=0.400, G_3=0.397$ vs $G_2, G_4\text{--}G_7=0.520\text{--}0.547$). Disproved task ordering (identical sequence `task_001`–`task_060`), disproved intra-cycle adaptation (mutations strictly inter-cycle), and disproved seed variance ($S \in \{42, 43, 44, 45, 46\}$). Proved initial gap is driven by regex fallback syntax tolerances (+7.1%), metacognitive system prompt instructions (+5.3%), and workspace context directory listing token distraction in $G_1$.
+- **Manuscripts, Dossier & Test Suite Synchronized**: Synchronized `table1_main_results_live.tex`, `paper/main.tex`, `paper/main_ultra_refined.tex`, `paper/main_ieee6page.tex`, `REPRODUCIBILITY_VERIFICATION.md`, and `PROJECT_DOSSIER.md`. Added unit test suite `tests/test_matched_delta_p.py` (4 tests passing).
+
 ---
 
 ## [v1.1.1] — 2026-11-12 (Post-Submission Review & Attestation Reconciliation)

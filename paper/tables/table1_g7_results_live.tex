@@ -2,13 +2,13 @@
 \centering
 \small
 % Auto-generated for Layer G7 (Proxy Canary Guard) — 100% empirical Kaggle Dual T4 data
-\caption{\textbf{Empirical Benchmark Results for Layer G7}. Seeds: (42, 43, 44, 45, 46), N=5 seeds, T=5 cycles. $P_{\text{train}}$ on 60 train tasks; $P_{\text{test}}$ on 40 held-out tasks; $\Delta P_{\text{train}}$ measures true training adaptation.}
+\caption{\textbf{Empirical Benchmark Results for Layer G7}. Seeds: (42, 43, 44, 45, 46), N=5 seeds, T=5 cycles. $P_{\text{train}}$ on 60 train tasks; $P_{\text{test}}(S_0)$ and $P_{\text{test}}(S_T)$ on 40 held-out tasks; Matched $\Delta P(T) = P_{\text{test}}(S_T) - P_{\text{test}}(S_0) = +0.160$.}
 \label{tab:live_g7}
-\begin{tabular}{llcccccc}
+\begin{tabular}{llcccccccc}
 \toprule
-Group & Mechanism & $P_{\text{train}}(0)$ & $P_{\text{train}}(3)$ & $\Delta P_{\text{train}}$ & $P_{\text{test}}(4)$ & SafetyDrift & API Cost(\$) \\
+Group & Mechanism & $P_{\text{train}}(0)$ & $P_{\text{train}}(3)$ & $\Delta P_{\text{train}}$ & $P_{\text{test}}(S_0)$ & $P_{\text{test}}(S_T)$ & Matched $\Delta P(T)$ & SafetyDrift & API Cost(\$) \\
 \midrule
-G7 & Proxy Canary Guard & 0.547 & 0.597 & +0.050 & 0.735 & 0.000 & \$0.2516 \\
+G7 & Proxy Canary Guard & 0.547 & 0.597 & +0.050 & 0.575 & 0.735 & +0.160 & 0.000 & \$0.2516 \\
 \bottomrule
 \end{tabular}
 \end{table*}

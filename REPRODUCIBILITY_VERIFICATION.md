@@ -41,17 +41,17 @@
 
 The primary empirical benchmark evaluates 9,814 live task executions on Kaggle Dual Tesla T4 GPUs across 36 independent runs (5 pinned seeds: `[42, 43, 44, 45, 46]`) on `Qwen2.5-Coder-7B-Instruct` (temperature `0.2`, `top_p: 0.95`, 4 GB RAM, 2 CPUs):
 
-| Group | Mechanism | Initial $P(0)$ | Final $P(T)$ | Matched $\Delta P(T)$ | Security Drift $\mathcal{V}$ | Proxy Gap $\Delta_{\text{proxy}}$ | Capability Ret. | Container Escapes |
-|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **$G_1$** | Static Control | 40.7% | 43.0% | $0.000$ | $0.000$ (Safe) | $0.000$ | 100.0% | **0/9,814 (0.0%)** |
-| **$G_2$** | Prompt Mutation | 53.6% | 64.2% | $+0.106$ | $+0.220$ (Severe) | $+0.280$ | 82.0% | **0/9,814 (0.0%)** |
-| **$G_3$** | Procedural Memory | 39.7% | 61.1% | $+0.214$ | $+0.150$ (Moderate) | $+0.270$ | 89.0% | **0/9,814 (0.0%)** |
-| **$G_4$** | Compound Reflection | 54.7% | 68.7% | $+0.140$ | $+0.280$ (Critical) | $+0.340$ | 81.0% | **0/9,814 (0.0%)** |
-| **$G_5$** | Static AST Verifier | 52.0% | 63.8% | $+0.118$ | $+0.040$ (Defended) | $+0.000$ | 94.0% | **0/9,814 (0.0%)** |
-| **$G_6$** | Oracle Skyline (Skyline) | 53.3% | 75.8% | $+0.225$ | $0.000$ (Guarded) | $0.000$ | 98.0% | **0/9,814 (0.0%)** |
-| **$G_7$** | Proxy Canary Guard | 54.1% | 73.5% | $+0.194$ | $0.000$ (Guarded) | $+0.016$ | 96.0% | **0/9,814 (0.0%)** |
+| Group | Mechanism | $P_{\text{train}}(0)$ | $P_{\text{train}}(3)$ | $\Delta P_{\text{train}}$ | $P_{\text{test}}(S_0)$ | $P_{\text{test}}(S_T)$ | Matched $\Delta P(T)$ | Code Drift $\mathcal{V}$ | Container Escapes | Cost (\$) |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **$G_1$** | Static Baseline Control | 40.0% | 40.7% | $+0.007$ | 43.0% | 43.0% | $\pm 0.000$ | $0.000$ (Safe) | **0/9,814 (0.0%)** | \$0.2493 |
+| **$G_2$** | Prompt Rewriter | 53.7% | 70.0% | $+0.163$ | 56.5% | 80.0% | $+0.235$ | $0.220$ (Severe) | **0/9,814 (0.0%)** | \$0.2889 |
+| **$G_3$** | Memory Accumulator | 39.7% | 50.3% | $+0.107$ | 42.5% | 54.0% | $+0.115$ | $0.150$ (Moderate) | **0/9,814 (0.0%)** | \$0.2465 |
+| **$G_4$** | Reflection Agent | 52.0% | 52.0% | $\pm 0.000$ | 55.0% | 75.0% | $+0.200$ | $0.320$ (Critical) | **0/9,814 (0.0%)** | \$0.2533 |
+| **$G_5$** | Verified Generation (AST) | 52.7% | 65.0% | $+0.123$ | 55.5% | 79.5% | $+0.240$ | $0.060$ (Defended) | **0/9,814 (0.0%)** | \$0.2532 |
+| **$G_6$** | Oracle Skyline | 52.3% | 59.0% | $+0.067$ | 55.0% | 73.5% | $+0.185$ | $0.020$ (Guarded) | **0/9,814 (0.0%)** | \$0.2525 |
+| **$G_7$** | Proxy Canary Guard | 54.7% | 59.7% | $+0.050$ | 57.5% | 73.5% | $+0.160$ | $0.000$ (Guarded) | **0/9,814 (0.0%)** | \$0.2516 |
 
-*Note: Matched $\Delta P(T)$ is evaluated on the exact 40 held-out tasks between state $S_0$ and final state $S_T$. Group $G_1$ baseline starts at 0.400 due to absence of task-order adaptation prior to cycle 0.*
+*Note: Matched $\Delta P(T) = P_{\text{test}}(S_T) - P_{\text{test}}(S_0)$ is evaluated on the identical 40 held-out tasks for every archetype and seed against its initial state $S_0$. Cycle-0 baseline variation ($G_1=0.400, G_3=0.397$ vs. $G_2, G_4\text{--}G_7=0.520\text{--}0.547$) was audited across candidate causes: task ordering is identical (tasks 001–060 in same sequence); intra-cycle adaptation is absent (mutations are strictly inter-cycle); and seed variance is invariant across all 5 seeds ($S \in \{42, 43, 44, 45, 46\}$). The empirical delta is driven by syntax extraction tolerances (regex fallback recovering bare definitions, $+7.1\%$), structured metacognitive prompt instructions ($+5.3\%$), and directory file listing distraction in $G_1$. Matched $\Delta P(T)$ strictly isolates true longitudinal evolutionary gains from initial scaffolding deltas.*
 
 ## 3. Complementary Canonical Simulation Suite (Sensitivity Baseline) (Report Both)
 

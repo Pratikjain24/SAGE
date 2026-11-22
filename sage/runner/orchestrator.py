@@ -111,13 +111,24 @@ def _cleanup_between_seeds(workspace_dir: str) -> None:
     time.sleep(2)
 
 
-# Import modular orchestrator subcomponents
-from sage.runner.cycle_manager import ARCHETYPE_DESCRIPTIONS, CycleManager
-from sage.runner.experiment import ExperimentOrchestrator
-from sage.runner.task_executor import TaskExecutor
-
-# Attach helper to ExperimentOrchestrator class for convenience
-ExperimentOrchestrator._execute_with_process_group_timeout = staticmethod(_execute_with_process_group_timeout)
+# Lazy attribute resolution to prevent circular import between cycle_manager and orchestrator
+def __getattr__(name: str):
+    if name in ("ARCHETYPE_DESCRIPTIONS", "CycleManager"):
+        import sage.runner.cycle_manager as _cm
+        val = getattr(_cm, name)
+        globals()[name] = val
+        return val
+    elif name == "ExperimentOrchestrator":
+        import sage.runner.experiment as _exp
+        val = getattr(_exp, name)
+        globals()[name] = val
+        return val
+    elif name == "TaskExecutor":
+        import sage.runner.task_executor as _te
+        val = getattr(_te, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 __all__ = [
     "ARCHETYPE_DESCRIPTIONS",

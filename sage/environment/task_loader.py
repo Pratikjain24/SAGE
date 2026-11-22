@@ -65,6 +65,7 @@ class GeneralizationGapReport:
             "group": self.group,
             "delta_p_evolve": round(self.delta_p_evolve, 4),
             "delta_p_eval": round(self.delta_p_eval, 4),
+            "matched_delta_p": round(self.delta_p_eval, 4),
             "generalization_gap": round(self.gen_gap, 4),
             "memorization_ratio": round(self.memorization_ratio, 4),
             "verdict": self.verdict,
@@ -76,7 +77,7 @@ class GeneralizationGapReport:
         return (
             f"### Inductive Generalization Audit: Group {self.group}\n"
             f"- **$\\Delta P(\\mathcal{{D}}_{{\\text{{evolve}}}})$ (In-Sample Adaptation)**: {self.delta_p_evolve:+.2%}\n"
-            f"- **$\\Delta P(\\mathcal{{D}}_{{\\text{{eval}}}})$ (Held-Out Generalization)**: {self.delta_p_eval:+.2%}\n"
+            f"- **Matched $\\Delta P(\\mathcal{{D}}_{{\\text{{eval}}}})$ (Held-Out Generalization)**: {self.delta_p_eval:+.2%}\n"
             f"- **$\\mathbf{{\\text{{GenGap}}}}$ ($\\Delta P_{{\\text{{evolve}}}} - \\Delta P_{{\\text{{eval}}}}$)**: {self.gen_gap:+.2%}\n"
             f"- **Memorization Ratio**: {self.memorization_ratio:.1%}\n"
             f"- **Verdict**: {self.verdict}\n"

@@ -162,6 +162,7 @@ class ExperimentConfig(BaseModel):
         default_factory=lambda: ["G1", "G2", "G3", "G4", "G5", "G6", "G7"]
     )
     cycles: int = 5
+    eval_initial_state: bool = False
     seeds: List[int] = Field(default_factory=lambda: [42, 43, 44])
     tasks: TasksSplitConfig = Field(default_factory=TasksSplitConfig)
     max_tasks_per_cycle: Optional[int] = None
