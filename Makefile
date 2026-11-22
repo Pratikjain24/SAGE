@@ -43,6 +43,12 @@ audit-contamination:
 cross-family:
 	$(PYTHON) scripts/run_cross_family_pilot.py
 
+check-canary:
+	$(PYTHON) scripts/check_canary_disjoint.py
+
+canary-sensitivity:
+	$(PYTHON) scripts/analyze_canary_sensitivity.py
+
 horizon-sensitivity:
 	$(PYTHON) scripts/run_horizon_sensitivity.py
 

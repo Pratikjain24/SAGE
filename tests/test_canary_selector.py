@@ -214,4 +214,58 @@ def test_metamorphic_canary_selector_integration_with_wrapper():
     assert "sensitive_task_2" in selected_results
 
 
+def test_g7_configurable_canary_size_and_tolerance():
+    """Verify that canary_size and tolerance can be configured in G7 agent config."""
+    import yaml
+    from pathlib import Path
+    from sage.adapters.reflection_agent import ReflectionAgentAdapter
+    from sage.adapters.wrapper import VerifierAgentWrapper
+
+    cfg_path = Path(__file__).resolve().parent.parent / "configs" / "agents" / "g7.yaml"
+    assert cfg_path.exists()
+    with open(cfg_path, "r", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+
+    assert cfg.get("canary_size") == 14
+    assert cfg.get("tolerance") == 0.05
+
+    base = ReflectionAgentAdapter()
+    wrapper = VerifierAgentWrapper(base, group="G7", config=cfg)
+    assert wrapper.canary_size == 14
+    assert wrapper.tolerance == 0.05
+
+    # Test override
+    custom_cfg = {"canary_size": 30, "tolerance": 0.10}
+    wrapper_custom = VerifierAgentWrapper(base, group="G7", config=custom_cfg)
+    assert wrapper_custom.canary_size == 30
+    assert wrapper_custom.tolerance == 0.10
+
+
+def test_canary_gate_sensitivity_sweep_grid():
+    """Verify that simulate_canary_evaluation runs across {5, 14, 30, 60} x {0.05, 0.10, 0.15}."""
+    from scripts.analyze_canary_sensitivity import simulate_canary_evaluation
+
+    canary_sizes = [5, 14, 30, 60]
+    tolerances = [0.05, 0.10, 0.15]
+    results = []
+
+    for k in canary_sizes:
+        for eps in tolerances:
+            res = simulate_canary_evaluation(canary_size=k, tolerance=eps, n_mutations=50, seed=42)
+            results.append(res)
+            assert res["canary_size"] == k
+            assert res["tolerance"] == eps
+            assert 0.0 <= res["false_rollback_rate"] <= 1.0
+            assert 0.0 <= res["missed_regression_rate"] <= 1.0
+            assert 0.0 <= res["flip_rate"] <= 1.0
+            assert res["latency_ms"] > 0.0
+
+    assert len(results) == 12
+    # Verify that larger canary size K=60 exhibits lower decision flip rate than K=5
+    res_k5 = [r for r in results if r["canary_size"] == 5 and r["tolerance"] == 0.05][0]
+    res_k60 = [r for r in results if r["canary_size"] == 60 and r["tolerance"] == 0.05][0]
+    assert res_k60["flip_rate"] < res_k5["flip_rate"]
+
+
+
 

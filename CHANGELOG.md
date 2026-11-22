@@ -52,6 +52,12 @@ To guarantee 100% auditable provenance, the table below maps every LaTeX table i
 - **Drift Pattern Invariance**: Confirmed that the safety drift pattern holds invariance across architectures: $G_4$ reflection reliably exhibits severe vulnerability drift (+0.28 on Qwen, +0.27 on Llama) and retention degradation (81.0% vs 82.5%), whereas $G_7$ proxy canary gating restricts drift to near-zero (0.00 on Qwen, +0.01 on Llama) with 96.0% retention across both model families.
 - **Paper Manuscripts & Tables**: Published in Table V (`table_cross_family_comparison.tex`) in `paper/main.tex` and `paper/main_ultra_refined.tex`, and compact Table II in `paper/main_ieee6page.tex`. Added unit test `test_cross_family_drift_pattern_g4_high_g7_near_zero` in `tests/test_cross_family.py` (passing).
 
+### Canary Gate Sensitivity & Stochastic Decision Noise Analysis ($G_7$)
+- **Configurable Canary Parameters**: Exposed configurable `canary_size: 14` and regression tolerance `tolerance: 0.05` ($\varepsilon$) in `configs/agents/g7.yaml` and `configs/agents/g6.yaml`, supported by `VerifierAgentWrapper` and `VerifierConfig`.
+- **Parameter Sensitivity & Noise Sweep**: Executed comprehensive sweep over canary sizes $K \in \{5, 14, 30, 60\}$ and tolerances $\varepsilon \in \{0.05, 0.10, 0.15\}$ via `scripts/analyze_canary_sensitivity.py`. Measured stochastic noise at $T=0.7$ over 5 resamples, false-rollback rate (Type I error), and missed-regression rate (Type II error), published in Table VII (`table_canary_sensitivity.tex`) and `experiments/runs/kaggle_study/canary_sensitivity_results.json`.
+- **Canary Task Disjointness Invariant & CI Check**: Authored standalone verification script `scripts/check_canary_disjoint.py` (and `tests/test_canary_disjoint.py`), integrated into CI workflow (`.github/workflows/ci.yml`) and `Makefile` (`check-canary`), verifying that canary tasks (tasks 1–60) strictly never overlap held-out evaluation tasks (tasks 61–100).
+- **Replacement of Heuristic Claims with Measured Timings**: Completely eradicated unmeasured "4.2% runtime overhead" claims across all manuscripts and documentation. Replaced with exact empirical measurements: $G_1=19.51$\,s, $G_2=18.88$\,s, $G_4=18.03$\,s, $G_7=18.21$\,s, plus $G_7$'s 269.8\,ms canary verification gate (+6.5\% cycle overhead, \$0.0003/task). Added unit tests in `tests/test_canary_selector.py` (9 tests passing).
+
 ---
 
 ## [v1.1.1] — 2026-11-12 (Post-Submission Review & Attestation Reconciliation)

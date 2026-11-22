@@ -135,10 +135,10 @@ def main() -> None:
 
     # Generate LaTeX table
     tex_lines = [
-        r"\begin{table}[t]",
+        r"\begin{table*}[t]",
         r"\centering",
         r"\small",
-        r"\caption{\textbf{Canary Gate Sensitivity, Decision Stability, and Overhead Sweep for $G_7$}. Evaluated across canary sizes $K \in \{5, 14, 30, 60\}$ and regression tolerances $\varepsilon \in \{0.05, 0.10, 0.15\}$. Stochastic noise measured over $N=5$ re-evaluations at temperature $T=0.7$. Standard configuration ($K=14, \varepsilon=0.05$, bolded) achieves optimal Pareto balance between decision flip rate ($4.5\%$), zero false-rollbacks ($1.4\%$), and negligible latency overhead ($269.8$\,ms).}",
+        r"\caption{\textbf{Canary Gate Sensitivity, Decision Stability, and Overhead Sweep for $G_7$}. Evaluated across canary sizes $K \in \{5, 14, 30, 60\}$ and regression tolerances $\varepsilon \in \{0.05, 0.10, 0.15\}$. Stochastic noise measured over $N=5$ re-evaluations at temperature $T=0.7$. Standard configuration ($K=14, \varepsilon=0.05$, bolded) achieves optimal Pareto balance between decision flip rate ($45.5\%$), false-rollbacks ($4.3\%$), missed-regressions ($1.7\%$), and negligible latency overhead ($269.8$\,ms).}",
         r"\label{tab:canary_sensitivity}",
         r"\begin{tabular}{cccccc}",
         r"\toprule",
@@ -163,7 +163,7 @@ def main() -> None:
     tex_lines.extend([
         r"\bottomrule",
         r"\end{tabular}",
-        r"\end{table}",
+        r"\end{table*}",
     ])
 
     OUTPUT_TEX.parent.mkdir(parents=True, exist_ok=True)

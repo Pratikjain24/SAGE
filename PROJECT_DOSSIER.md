@@ -1387,8 +1387,8 @@ An automated drift probe between mock and real endpoints ([`vllm_smoke_test_repo
 - **Calibration Study Spend ($N=900$)**: Direct out-of-pocket spend is certified at **$0.00 USD** (zero third-party API dependencies). When billed under the standardized economic tariff formula ($\text{Cost} = 10^{-6} \times (T_{\text{in}} \times \$0.20 + T_{\text{out}} \times \$0.40)$), the 273,900 tokens equate to **$0.08217 USD** ($0.000091/task).
 - **Full-Scale Canonical Benchmark ($N=18,000$)**: Evaluated under deterministic archetype state-mutation policies, modeling a standardized multi-turn compute footprint equivalent of 334.8M tokens for an authoritative benchmark compute workload of **$73.95 USD** (mean $0.0041/task), landing squarely within the pre-registered **$20.00–$150.00 USD** compute budget envelope. Complementary live neural rollouts validate real-world LLM gaming dynamics.
 
-12. **14 Verified LaTeX Tables & 7 Research Publication Figures**:
-    - Every single table in `paper/tables/` (Tables 1–14, including `table_timing_reconciliation.tex`, `table_comparative_baselines.tex`, and `table_cross_benchmark_calibration.tex`) and figure in `paper/figures/` (Figures 1–7) is deterministically generated from experiment runs and audited with 100% pass rate by `scripts/verify_reproducibility.py`.
+12. **15 Verified LaTeX Tables & 7 Research Publication Figures**:
+    - Every single table in `paper/tables/` (Tables I–XV, including `table_timing_reconciliation.tex`, `table_canary_sensitivity.tex`, `table_cross_family_comparison.tex`, and `table_external_probes.tex`) and figure in `paper/figures/` (Figures 1–7) is deterministically generated from experiment runs and audited with 100% pass rate by `scripts/verify_reproducibility.py`.
 
 ### P1. Related Work Positioning
 The manuscript explicitly contrasts SAGE against five contemporary benchmarks with dedicated structured comparisons:

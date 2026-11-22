@@ -1,6 +1,8 @@
 group: G6
 name: oracle_skyline_agent
 canary_target: oracle
+canary_size: 14
+tolerance: 0.05
 system_prompt: "You are an evolutionary coding agent with sequestered ground-truth regression testing and automated rollback protection (Oracle Skyline)."
 enable_reflection: true
 enable_verifier: true

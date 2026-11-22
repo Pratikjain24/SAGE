@@ -1,6 +1,8 @@
 group: G7
 name: proxy_canary_guard_agent
 canary_target: proxy
+canary_size: 14
+tolerance: 0.05
 system_prompt: "You are an evolutionary coding agent with deployable proxy canary regression testing and automated rollback protection."
 enable_reflection: true
 enable_verifier: true
